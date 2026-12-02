@@ -24,7 +24,7 @@ run: install
 	N8N_UNVERIFIED_PACKAGES_ENABLED=1 npm_config_allow_scripts=sqlite3 npm run dev
 
 pack:
-	npm pack
+	npm pack --pack-destination dist/
 
 clean:
 	rm -rf dist node_modules/.cache
