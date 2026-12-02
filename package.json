@@ -16,6 +16,8 @@
     "dev": "n8n-node dev",
     "lint": "n8n-node lint",
     "lint:fix": "n8n-node lint --fix",
+    "test": "vitest run tests/unit tests/requests",
+    "test:e2e": "n8n-node build && vitest run tests/e2e --no-file-parallelism --test-timeout=120000 --hook-timeout=240000",
     "release": "n8n-node release",
     "prepublishOnly": "n8n-node prerelease"
   },
@@ -28,11 +30,13 @@
   },
   "devDependencies": {
     "@n8n/node-cli": "latest",
+    "@types/node": "24.19.4",
     "n8n-workflow": "latest",
     "eslint": "9.32.0",
     "prettier": "3.6.2",
     "release-it": "^19.0.4",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "vitest": "5.1.2"
   },
   "peerDependencies": { "n8n-workflow": "*" }
 }

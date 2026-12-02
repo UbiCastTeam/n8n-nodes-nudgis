@@ -91,7 +91,8 @@ Nudgis prefixes its object identifiers according to the content type:
 Commands are `make` targets; `make` alone lists them.
 
 - `make install`: install the dependencies.
-- `make lint` and `make build`: check and compile the node; both must pass before a change is proposed.
+- `make lint`, `make build` and `make test`: check, compile and test the node; all three must pass before a change is proposed.
+- `make test-e2e`: run the node in a real n8n (Docker) against a Nudgis test platform. Copy `.env.dist` to `.env` and fill in the URL and the API key; `.env` is not committed.
 - `make run`: start a local n8n on `http://localhost:5678` with the node loaded. Testing an operation needs a Nudgis platform and an API key.
 
 The conventions of the code base are described in [AGENTS.md](AGENTS.md) and in the [.agents](.agents) folder.

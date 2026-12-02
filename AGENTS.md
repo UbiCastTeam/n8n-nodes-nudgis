@@ -8,7 +8,9 @@ Guidance for AI agents working with code in this repository. `CLAUDE.md` imports
 
 ## Setup
 
-`make install` installs the dependencies. Nothing else is needed for lint and build. Running the node in n8n additionally needs a Nudgis instance and an API key (see [Workflow](.agents/workflow.md)).
+`make install` installs the dependencies. Nothing else is needed for lint, build and `make test`.
+
+The end-to-end tests read their secrets from `.env` at the project root (see `.env.dist` for the shape; it holds secrets only). `.env` is never committed. Running the node in n8n additionally needs a Nudgis instance and an API key (see [Workflow](.agents/workflow.md)).
 
 ## Common commands
 
@@ -20,22 +22,25 @@ Commands are `make` targets (`Makefile`); `make` alone lists them.
 | Lint                     | `make lint`        |
 | Fix autofixable lint     | `npm run lint:fix` |
 | Build (TypeScript → dist)| `make build`       |
+| Unit and request tests   | `make test`        |
+| End-to-end tests         | `make test-e2e`    |
 | n8n dev server with the node | `make run`     |
 | Package archive          | `make pack`        |
 | Remove build artifacts   | `make clean`       |
 
 `make run` starts n8n on `http://localhost:5678` with the node linked and hot reload. It sets `npm_config_allow_scripts=sqlite3` because npm 12 blocks install scripts by default and n8n's SQLite driver needs its own to fetch a native binary. If n8n still reports `SQLite package has not been found installed`, the copy of n8n cached under `~/.npm/_npx/` was installed before the script was allowed: remove that cache entry and run again.
 
-## Lint and build
+## Lint, build and tests
 
-Always verify with **`make lint`** and **`make build`** before finishing, with the output captured to a log file:
+Always verify with **`make lint`**, **`make build`** and **`make test`** before finishing, with the output captured to a log file:
 
 ```bash
 make lint > /tmp/lint.log 2>&1; grep -E "error|warning|problems" /tmp/lint.log
 make build > /tmp/build.log 2>&1; tail -5 /tmp/build.log
+make test > /tmp/test.log 2>&1; grep -E "FAIL|Test Files|Tests " /tmp/test.log
 ```
 
-Fix every error and warning; never disable a rule to get a green run. The lint is n8n's (`n8n-node lint`): besides ESLint it checks node conventions (option order, description wording, icons, `package.json` shape). CI (`.github/workflows/ci.yml`) runs the same two commands.
+Fix every error and warning; never disable a rule to get a green run. The lint is n8n's (`n8n-node lint`): besides ESLint it checks node conventions (option order, description wording, icons, `package.json` shape). CI (`.github/workflows/ci.yml`) runs the same three commands. See [Testing](.agents/testing.md) for the test suite.
 
 ## Rules
 
@@ -56,3 +61,4 @@ Fix every error and warning; never disable a rule to get a green run. The lint i
 - [Credentials](.agents/credentials.md) — the `nudgisApi` credential and how requests are authenticated
 - [Versioning and release](.agents/versioning.md) — node version, breaking changes, changelog, publication
 - [Workflow](.agents/workflow.md) — how to work on a change and how to verify it
+- [Testing](.agents/testing.md) — unit, request and end-to-end tests, how to write and run them

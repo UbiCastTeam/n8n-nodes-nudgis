@@ -42,7 +42,7 @@ Each per-operation file exports an array named `<resource><Operation>` (`mediaAd
 | `subtitle`   | Upload Subtitle    | `POST /api/v2/subtitles/add/`           | `preSend` (file)           |
 | `subtitle`   | Get Subtitle URL   | `GET /api/v2/subtitles/`                | `postReceive`              |
 | `user`       | Add User           | `POST /api/v2/users/add/`               | `postReceive`              |
-| `user`       | Get User           | `GET /api/v2/users/get/`                | —                          |
+| `user`       | Get User           | `GET /api/v2/users/get/`                | `postReceive`              |
 | `user`       | Get Users          | `GET /api/v2/users/`                    | `postReceive`              |
 | `user`       | Edit User          | `POST /api/v2/users/edit/`              | `postReceive`              |
 | `user`       | Notify User        | `POST /api/v2/users/notify/`            | —                          |
@@ -61,6 +61,7 @@ Two dropdowns are loaded from the API by `methods.loadOptions` in `Nudgis.node.t
 | `channelIdentifier(id, path, reference)`| Returns the first filled value with its `mscid-` / `mscpath-` / `mscref-` prefix         |
 | `toYesNo(value)`                        | Boolean or Yes/No/Undefined choice → `yes`, `no` or nothing                              |
 | `toNudgisDate(date)`                    | n8n date without time zone → `YYYY-MM-DD HH:MM:SS`; dates with a time zone pass through  |
+| `removeApiKey`                          | `postReceive` function that removes `api_key` from the returned items                    |
 
 A helper used by more than one operation belongs here, not in a resource file.
 
