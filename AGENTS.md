@@ -1,102 +1,58 @@
-# n8n community node
+# AGENTS.md
 
-## Overview
-This is a project containing code for an n8n community node. n8n is a workflow
-automation platform where users build workflows with nodes, which are the
-building block of a workflow. Nodes can perform a range of actions, such as
-starting a workflow (called a "trigger node"), fetching and sending data, or
-processing and manipulating it. Besides that there are credentials - entities
-that store sensitive information on how to connect to external services and
-APIs. A node can require some credentials to be used. Community nodes are a way
-for anyone to create such nodes and add them to be used in n8n. All community
-nodes are named in a format: `n8n-nodes-<n>` or `@org/n8n-nodes-<n>`.
-Community nodes can also be submitted for approval to be used on n8n Cloud
-version. In that case there are rules that the node needs to follow in order to
-be approved
+Guidance for AI agents working with code in this repository. `CLAUDE.md` imports this file.
 
-## Important notes
-- Follow the **rules and guidelines in this document and the linked docs
-  below** over any code examples.
-- All code blocks in these docs are **illustrative and incomplete**.
-  They **MUST NOT** be copied verbatim or assumed to be the final desired code.
-- Replace example names like `Example`, `Wordpress`, `wordpressApi`, etc.
-  with names that match the **actual service / node** you are building.
-- When in doubt, **generalize from the patterns**, don't replicate the exact
-  structure, fields, or values from the examples.
-- Produce the **full implementation** needed for the current project
-  (nodes, credentials, tests, etc.), not just fragments similar to examples.
-- If an example omits parts (e.g. types, operations, properties), **infer and
-  implement the missing parts** based on the real requirements / API docs.
-- Never output `Wordpress`-specific code unless the project is actually about
-  WordPress.
+## Project
 
-## Project structure
-There are two main folders in this project:
-- `nodes` contains all of the nodes in a package (there can be more than 1).
-  The code for each node usually lives in its own folder
-- `credentials` contains all of the credentials in a package. Usually it's just
-  a single file for every credential
-So it looks something like this:
-.
-├── nodes/
-│   └── Example/
-│       ├── Example.node.ts
-│       └── ...
-├── credentials/
-│   └── Example.credentials.ts
-├── package.json
-└── ...
-It's important to note that `package.json` has a special field `n8n` that have
-information about nodes and credentials in a package:
-```json
-{
-  "name": "n8n-nodes-example",
-  "version": "1.0.0",
-  "n8n": {
-    "n8nNodesApiVersion": 1,
-    "strict": true,
-    "credentials": [
-        "dist/credentials/Example.credentials.js"
-    ],
-    "nodes": [
-      "dist/nodes/Example/Example.node.js"
-    ]
-  }
-}
+`n8n-nodes-nudgis` is the n8n community node for **Nudgis**, the UbiCast video platform. It ships one node (`Nudgis`) and one credential (`nudgisApi`), and talks to the Nudgis API v2 (`/api/v2/...`). The node is **declarative**: operations are described with `routing`, there is no `execute` method.
+
+## Setup
+
+`make install` installs the dependencies. Nothing else is needed for lint and build. Running the node in n8n additionally needs a Nudgis instance and an API key (see [Workflow](.agents/workflow.md)).
+
+## Common commands
+
+Commands are `make` targets (`Makefile`); `make` alone lists them.
+
+| Task                     | Command            |
+| ------------------------ | ------------------ |
+| Install dependencies     | `make install`     |
+| Lint                     | `make lint`        |
+| Fix autofixable lint     | `npm run lint:fix` |
+| Build (TypeScript → dist)| `make build`       |
+| n8n dev server with the node | `make run`     |
+| Package archive          | `make pack`        |
+| Remove build artifacts   | `make clean`       |
+
+`make run` starts n8n on `http://localhost:5678` with the node linked and hot reload. It sets `npm_config_allow_scripts=sqlite3` because npm 12 blocks install scripts by default and n8n's SQLite driver needs its own to fetch a native binary. If n8n still reports `SQLite package has not been found installed`, the copy of n8n cached under `~/.npm/_npx/` was installed before the script was allowed: remove that cache entry and run again.
+
+## Lint and build
+
+Always verify with **`make lint`** and **`make build`** before finishing, with the output captured to a log file:
+
+```bash
+make lint > /tmp/lint.log 2>&1; grep -E "error|warning|problems" /tmp/lint.log
+make build > /tmp/build.log 2>&1; tail -5 /tmp/build.log
 ```
-`nodes` and `credentials` keys contain paths to transpiled JS files in a `dist`
-folder for the nodes and credentials respectively. If you add/remove/rename
-nodes and/or credentials, you need to make sure to update `n8n.nodes` and
-`n8n.credentials` keys in `package.json` accordingly. Initial files in the
-project _may_ contain example nodes and/or credentials that need to be
-**removed or renamed** once you start making an actual node.
 
-## Key guidelines
-- Use the `n8n-node` CLI tool **whenever possible** for building, dev mode,
-  linting, etc.
-- **Always** address any lint/typecheck errors/warnings, unless there is a
-  **very specific reason** to ignore/disable it
-- Make sure to use **proper types whenever possible**
-- If you are updating the npm package version, make sure to **update
-  CHANGELOG.md** in the root of the repository
-- Read `.agents/workflow.md` for more info
+Fix every error and warning; never disable a rule to get a green run. The lint is n8n's (`n8n-node lint`): besides ESLint it checks node conventions (option order, description wording, icons, `package.json` shape). CI (`.github/workflows/ci.yml`) runs the same two commands.
 
-## Context-specific docs
-Load these before working on the relevant area:
+## Rules
 
-| Working on...                        | Read first                                                          |
-|--------------------------------------|---------------------------------------------------------------------|
-| Any node file in `nodes/`            | `.agents/nodes.md` and `.agents/properties.md`                      |
-| A declarative-style node             | above + `.agents/nodes-declarative.md`                              |
-| A programmatic-style node            | above + `.agents/nodes-programmatic.md`                             |
-| Files in `credentials/`              | `.agents/credentials.md`                                            |
-| Adding a new version to a node       | `.agents/versioning.md`                                             |
-| Starting a new task or planning      | `.agents/workflow.md`                                               |
+- **Declarative first.** Describe an operation with `routing`; write code only where a declaration cannot express it (file upload, computed values). See [Routing](.agents/nodes-declarative.md).
+- **One implementation per rule.** Shared helpers live in `nodes/Nudgis/GenericFunctions.ts`. Never copy a rule into a second place, and never generate expression text from TypeScript.
+- **The Nudgis API is the reference.** Check parameter names and formats in the [API documentation](https://ubicast.tv/static/mediaserver/docs/api/) (and in the MediaServer source when it is at hand) before writing or changing a request. Do not guess.
+- **Keep the node safe.** It is usable as an AI tool (`usableAsTool: true`): no operation may return an API key or accept a password. See [Routing](.agents/nodes-declarative.md) and [Properties](.agents/properties.md).
+- **`package.json` → `n8n`** lists the built node and credential files; update it when one is added, renamed or removed.
+- **Version changes go with `CHANGELOG.md`.** See [Versioning and release](.agents/versioning.md).
+- **Git operations are done by the user**, never by the agent: no stage, commit, tag or push. Summarize the modified files and stop.
 
-## Additional resources
-If you need any extra information, here are links to n8n's official docs
-regarding building community nodes:
-- https://docs.n8n.io/integrations/community-nodes/build-community-nodes/
-- https://docs.n8n.io/integrations/creating-nodes/overview/
-- https://docs.n8n.io/integrations/creating-nodes/build/reference/
-- https://docs.n8n.io/integrations/creating-nodes/build/reference/ux-guidelines/
+## Additional documentation
+
+- [Architecture](.agents/nodes.md) — file layout, resources, operations and endpoints, shared helpers, how to add an operation
+- [Routing](.agents/nodes-declarative.md) — declarative requests, output shaping, expressions, `preSend`
+- [Code in the node](.agents/nodes-programmatic.md) — `preSend` functions, `loadOptions`, typing and error rules
+- [Properties](.agents/properties.md) — naming, `displayOptions`, collections, shared option lists, descriptions
+- [Credentials](.agents/credentials.md) — the `nudgisApi` credential and how requests are authenticated
+- [Versioning and release](.agents/versioning.md) — node version, breaking changes, changelog, publication
+- [Workflow](.agents/workflow.md) — how to work on a change and how to verify it

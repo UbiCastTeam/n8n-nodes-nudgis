@@ -1,76 +1,20 @@
-# Programmatic nodes
+# Code in the node
 
-Programmatic-style nodes implement an `execute` method and have full
-control over HTTP calls, loops, transformations, etc.
+The node has no `execute` method. Code exists in three places only:
 
-Also read `.agents/nodes.md` for shared node anatomy and conventions.
+- **`preSend` functions**, at the bottom of a resource `index.ts`, for uploads and computed values (see [Routing](nodes-declarative.md));
+- **`loadOptions` methods** in `Nudgis.node.ts`, for the dropdowns filled from the API;
+- **`GenericFunctions.ts`**, the helpers shared by the two above.
 
-## When to use
-- You need multiple dependent API calls per node execution.
-- You need complex transformations or branching logic.
-- The API doesn't map cleanly into simple "one request per item"
-  patterns.
+## Rules
 
-If the integration is mostly simple HTTP/REST requests, prefer
-declarative-style instead (see `.agents/nodes-declarative.md`).
+- **Keep it simple.** A `preSend` function reads its parameters, calls the shared helpers and returns the request options. If two functions need the same rule, the rule moves to `GenericFunctions.ts`.
+- **Names are full descriptive words** (`createFileFormData`, `appendFilledFields`), no abbreviations and no wrappers that only forward to another helper.
+- **Types.** No `any`; import types with `import type`; let TypeScript infer local and return types, annotate exported functions' parameters. A cast on `getNodeParameter(...)` (`as string`, `as Record<string, string>`) is the accepted way to type a parameter value.
+- **Errors.** Do not `throw new Error(...)`. For a missing binary field use `this.helpers.assertBinaryData(name)`, which raises n8n's own error; for anything else use `NodeOperationError` (configuration problem) or `NodeApiError` (API failure) from `n8n-workflow`.
+- **Requests from code** go through `apiRequest` in `GenericFunctions.ts`, which authenticates with the credential. Never read the API key yourself.
+- **No logging** of parameters, request options or responses.
 
-If you choose programmatic-style, briefly explain **why**
-declarative-style won't work for this particular node.
+## When an `execute` method would be needed
 
-## Canonical execute pattern
-```typescript
-async execute(
-  this: IExecuteFunctions,
-): Promise<INodeExecutionData[][]> {
-  const items = this.getInputData();
-  const returnData: INodeExecutionData[] = [];
-
-  for (let i = 0; i < items.length; i++) {
-    try {
-      const resource = this.getNodeParameter('resource', i) as string;
-      const operation = this.getNodeParameter('operation', i) as string;
-
-      // Implement logic based on resource + operation
-      // Use this.helpers.httpRequest / httpRequestWithAuthentication, etc.
-      const responseData = {};
-
-      returnData.push({
-        json: responseData,
-        pairedItem: { item: i },
-      });
-    } catch (error) {
-      if (this.continueOnFail()) {
-        returnData.push({
-          json: {
-            error: (error as Error).message,
-          },
-          pairedItem: { item: i },
-        });
-        continue;
-      }
-
-      // Implement a check to see what error we have
-      const isApiError = true;
-      // Use NodeApiError for API-related errors
-      if (isApiError) {
-        throw new NodeApiError(this.getNode(), error as Error, { itemIndex: i });
-      }
-
-      // Use NodeOperationError for configuration/validation errors
-      throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
-    }
-  }
-
-  return [returnData];
-}
-```
-
-## Guidelines
-- Always get input items via `this.getInputData()`
-- Pass the correct item index as the second argument to
-  `getNodeParameter`
-- Handle errors using `NodeApiError` (for API failures) and
-  `NodeOperationError` (for operational/validation errors)
-- Support `continueOnFail()` to allow workflows to proceed when possible
-- Programmatic-style nodes support both **light and full versioning**.
-  See `.agents/versioning.md` for details.
+An operation that needs several dependent API calls per item cannot be declarative — for example changing a user's email, which requires the user `id` and therefore a lookup first. Such an operation is a design decision: raise it with the user before turning the node, or part of it, programmatic.

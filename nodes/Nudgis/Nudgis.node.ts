@@ -10,7 +10,7 @@ export class Nudgis implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Nudgis by UbiCast',
 		name: 'nudgis',
-		icon: 'file:../../icons/nudgis.svg',
+		icon: { light: 'file:../../icons/nudgis.svg', dark: 'file:../../icons/nudgis.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',

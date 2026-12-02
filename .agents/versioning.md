@@ -1,90 +1,41 @@
-# Versioning
+# Versioning and release
 
-## Overview
-Nodes have versions, defined in the `version` property:
-- If the node has only one version -> `version: 1`
-- If the node supports **light versioning** -> `version: [1, 1.1, 1.2]`
-  etc.
+## Node version
 
-Use versioning when you make **breaking changes** that should not alter
-the behavior of existing workflows.
+`Nudgis.node.ts` declares `version: 1`. The node is declarative, so it supports **light versioning** only (`version: [1, 1.1]`), not n8n's full versioning.
 
-## Checking version in code
+Parameter names, option values and collection names are saved in users' workflows. Once a package version is published:
+
+- **Adding** an operation or an optional field is not breaking.
+- **Renaming or removing** a parameter or an option value, or changing what an existing field sends, is breaking. Add a node version and keep the old behaviour for the old one:
+
 ```typescript
-async execute(this: IExecuteFunctions) {
-    const version = this.getNode().typeVersion;
-    if (version >= 1.1) {
-        // v1.1+ behavior
-    } else {
-        // v1 behavior
-    }
-}
+version: [1, 1.1],
+// …
+displayOptions: {
+	show: {
+		...showOnlyForMediaEdit,
+		'@version': [{ _cnd: { gte: 1.1 } }],
+	},
+},
 ```
 
-## Full versioning
-For more complex changes, nodes can extend `VersionedNodeType`, where
-each "full" version is a separate implementation. This is called **full
-versioning** and is **only supported for programmatic-style nodes**:
-```typescript
-// If.node.ts
-export class If extends VersionedNodeType {
-  constructor() {
-    const baseDescription: INodeTypeBaseDescription = {
-      displayName: 'If',
-      name: 'if',
-      icon: 'fa:map-signs',
-      iconColor: 'green',
-      group: ['transform'],
-      description: 'Route items to different branches (true/false)',
-      defaultVersion: 2.3,
-    };
+Do not add a node version for a change that breaks nothing, and raise a breaking change with the user before making it.
 
-    const nodeVersions: IVersionedNodeType['nodeVersions'] = {
-      1: new IfV1(baseDescription),
-      2: new IfV2(baseDescription),
-      2.1: new IfV2(baseDescription),
-      2.2: new IfV2(baseDescription),
-      2.3: new IfV2(baseDescription),
-    };
+## Package version and changelog
 
-    super(nodeVersions, baseDescription);
-  }
-}
+The package version is in `package.json`. Any change of version comes with its entry in `CHANGELOG.md`: one `## X.Y.Z` section, with bullets written for the users of the node (operations added, behaviour changed, fixes).
 
-// IfV1.node.ts
-export class IfV1 implements INodeType {
-  description: INodeTypeDescription;
+## Release
 
-  constructor(baseDescription: INodeTypeBaseDescription) {
-    this.description = {
-      ...baseDescription,
-      version: 1,
-      defaults: {
-        name: 'If',
-        color: '#408000',
-      },
-      inputs: [NodeConnectionTypes.Main],
-      outputs: [NodeConnectionTypes.Main, NodeConnectionTypes.Main],
-      outputNames: ['true', 'false'],
-      properties: [
-        // ...
-      ],
-    };
-  }
+The release is run by the user, not by the agent: it commits, tags and pushes.
 
-  async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
-    // ...
-  }
-}
-```
+1. `npm run release` (`n8n-node release`) lints, builds, asks for the version bump, updates the changelog, commits, tags and pushes.
+2. The tag (`X.Y.Z`, no `v` prefix) triggers `.github/workflows/publish.yml`, which publishes to npm with a provenance statement, as n8n requires for community nodes.
+3. npm authentication is either OIDC trusted publishing (no secret) or the `NPM_TOKEN` repository secret; the header of `publish.yml` documents both setups.
 
-## Important rules
-- **Declarative-style nodes do not support full versioning**, only light
-  versioning
-- Do **not** introduce full versioning unless:
-  - The node already uses it, or
-  - You are explicitly asked to add a new full version, or
-  - You're doing a complete **rewrite** of the node from scratch and it
-    has different resources/operations compared to last version
-- **Do NOT** introduce full versioning when writing the very first
-  version of the node
+The agent's part stops before step 1: code, `CHANGELOG.md` text if asked, lint and build green, summary of the modified files.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pull requests and on pushes to `main`: `npm ci`, `npm run lint`, `npm run build`.

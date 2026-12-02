@@ -1,97 +1,50 @@
 # Workflow
 
-## How to work on this project
-When asked to build or update a node in this project, follow these steps:
+How to work on a change in this repository, and how to verify it.
 
-1. Clarify the requirements. Ask for (if not already provided):
-   - Which resources and operations the node needs to have
-   - The authentication method (API key, OAuth2, etc)
-   - Example use case or sample payloads, if available
-   Do this **only** if there are multiple options **after** gathering
-   information and you are not sure which to pick
-2. Decide on the node style (declarative vs programmatic):
-   - Prefer declarative-style nodes when:
-     - The integration is mostly simple HTTP/REST requests and responses
-     - You can express this behavior by mapping parameters to
-       URL/query/body/headers
-   - Use programmatic-style nodes only when you have at least one of:
-     - Multiple dependent API calls are needed per execution
-     - Complex control flow or aggregation
-     - Responses require heavy transformation that can't be described
-       declaratively
-   - If you choose programmatic-style, briefly explain **why**
-     declarative-style won't work for this particular node
-3. Plan before coding:
-   - Outline what description the node will have, its resources and
-     operations
-   - Which credentials the node will use and their properties
-   - Confirm the plan, if you are not given one and are generating it
-   - **Never start coding without a plan**
-4. Implement. Create or update:
-   - The node files (`nodes/<n>/<n>.node.ts`)
-   - The credentials files (`credentials/<n>.credentials.ts`)
-   - Other files with helpers and extracted functions/classes
-   - `package.json` (`n8n.nodes` and `n8n.credentials` entries)
-5. Quality checks:
-   - Build the project to ensure it actually builds
-   - Run the linter to make sure that there aren't any warnings or
-     errors
-   - Ensure UX follows the [n8n UX guidelines](https://docs.n8n.io/integrations/creating-nodes/build/reference/ux-guidelines/)
-   - Ensure the credentials are secure (sensitive values **are marked as
-     `password`**, **no secrets logged** and **there aren't any
-     hardcoded secrets**)
-   - Run the project, so that the user can manually verify that it works.
-     Ask the user on how to run it, and if something goes wrong tell
-     them to run it themselves
-6. Iterate on the code, if needed, going through the process again:
-   - Plan
-   - Implement
-   - Verify
+## Before coding
 
-## Development guidelines
-- Use the `n8n-node` CLI tool **whenever possible**, so for stuff like building
-  a node, using dev mode with hot-reload linting, etc. Using this tool is the
-  best way to make sure the code is of high quality and complies with n8n's
-  standards
-- **Always** make sure to address any lint/typecheck errors/warnings, unless
-  there is a **very specific reason** to ignore/disable it. Linter is your best
-  friend to make sure the code is of high quality and complies with n8n's
-  standards
-- Before making any changes to the code, make sure you've gathered all required
-  context and **planned out** what you're going to do. If the plan looks good,
-  make sure to stick to it to ensure the code you produce is doing what the
-  user expects
-- After making changes verify that there are no lint/typecheck issues. Also
-  allow the user to manually test the node in n8n to verify that it does what
-  is expected
-- Make sure to use **proper types whenever possible**
-- If you are updating the npm package version, make sure to **update
-  CHANGELOG.md** in the root of the repository
+1. **Read the doc for the area**: [Architecture](nodes.md) for any change, plus [Routing](nodes-declarative.md), [Properties](properties.md), [Credentials](credentials.md) or [Versioning and release](versioning.md) as needed.
+2. **Check the API.** Look up the endpoint in the [Nudgis API documentation](https://ubicast.tv/static/mediaserver/docs/api/): exact parameter names, accepted values, response. When the documentation is silent or ambiguous, read the MediaServer source if it is available, or ask. A parameter name written from memory fails silently: the node once sent `external_reference` where the API expects `external_ref`, and Nudgis simply ignored it.
+3. **Find the sibling.** An operation of the same kind already exists (a `GET` with a query string, a `POST` with a collection, an upload). Follow it instead of introducing a new pattern.
+4. **Ask before a design change**: a new resource, a breaking change, an operation that cannot stay declarative, a field that carries a secret.
 
-## CLI
-This project uses n8n's CLI tool for developing community nodes: `n8n-node`. It
-is available as a dev dependency and `package.json` has some aliases for common
-commands. Short overview of the commands:
-- `n8n-node dev` - run n8n with your node in development mode with hot reload.
-  This command starts up n8n on `http://localhost:5678` so that the user can
-  manually test the node. It also links it to n8n's custom nodes directory
-  (`~/.n8n-node-cli/.n8n/custom` by default), so it's available within n8n.
-  `--external-n8n` makes it not launch n8n and `--custom-user-folder <path>`
-  can be used to specify the folder where user-specific data is stored
-  (`~/.n8n-node-cli` is the default)
-- `n8n-node build` - compile your node and prepare it for distribution.
-- `n8n-node lint` - lint the node in the current directory.
-  Use `--fix` flag to automatically fix fixable issues.
-- `n8n-node cloud-support` - manage n8n Cloud eligibility.
-  If invoked without arguments, show current cloud support status. Invoke
-  `n8n-node cloud-support enable` to enable strict mode + default ESLint config
-  or `n8n-node cloud-support disable` to allow custom ESLint config (disables
-  cloud eligibility)
-- `n8n-node release` - publish your community node package to npm.
-  This command handles the complete release process using `release-it`:
-  - Builds the node
-  - Runs linting checks
-  - Updates changelog
-  - Creates git tags
-  - Creates GitHub releases
-  - Publishes to npm
+## While coding
+
+- Fix the cause, not the symptom. If a request is wrong, fix the request, not the field that feeds it.
+- Keep one implementation per rule (see [Routing](nodes-declarative.md)).
+- Update `README.md` when the list of operations or the credential changes.
+
+## Verify
+
+There is no automated test suite. A change is verified in three steps.
+
+### 1. Lint and build
+
+```bash
+make lint > /tmp/lint.log 2>&1; grep -E "error|warning|problems" /tmp/lint.log
+make build > /tmp/build.log 2>&1; tail -5 /tmp/build.log
+```
+
+Both must be clean. If a fix does not work or a new problem appears, stop and report instead of iterating.
+
+### 2. Check the request without a Nudgis instance
+
+The built node can be exercised with a throwaway script kept **outside** the repository:
+
+- resolve the `routing.request` expressions of an operation with the expression engine of `n8n-workflow` (`new Workflow({ … }).expression.getSimpleParameterValue(…)`), using the real node class from `dist/` as node type;
+- call a `preSend` function with a fake context providing `getNodeParameter` and the two binary helpers, and print the resulting body.
+
+Check the cases that matter: nothing optional set, every optional field set, a field added but left empty.
+
+### 3. Run it in n8n
+
+`make run` starts n8n with the node. This step needs a Nudgis instance and an API key, so it is done by the user or with credentials the user provides. State clearly in the summary what was checked on a real instance and what was not.
+
+## When something that worked breaks
+
+Look at the environment before the code: Node and npm versions (`node --version`, `npm --version`), then the history of `package.json` and `package-lock.json`. Read the real error rather than the wrapper message, and reproduce the failing piece alone. Example: n8n "waiting for its database" under `make run` was npm 12 blocking the install script of `sqlite3`, not a database or a node problem.
+
+## Finishing
+
+Summarize what changed, file by file, what was verified and how, and what remains to check. Do not stage, commit or push.

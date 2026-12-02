@@ -1,174 +1,57 @@
-# Properties, expressions, and dynamic options
+# Properties
 
-## Expressions
-Parameter values can be expressions when they start with `=`. Everything
-inside `{{ ... }}` is evaluated as JavaScript. Common (but not all)
-special variables:
-- `$value` - the value of the current parameter
-- `$parameter` - object with all of the parameter values (key = name)
-- `$credentials` - object with all of the credential values
+How the fields of the node are declared. Also read [Architecture](nodes.md).
 
-## displayOptions
-You can show or hide parameters based on other parameters using `displayOptions`:
-```typescript
-{
-  // ...
-  displayOptions: {
-    show: {
-      // show this parameter when parameter `inputMode` has value of `'json'`
-      inputMode: ['json'],
-    },
-  },
-}
-```
-Using condition:
-```typescript
-{
-  // ...
-  displayOptions: {
-    show: {
-      // show this parameter when parameter `inputMode` ends with `'json'`
-      inputMode: [{ _cnd: { endsWith: 'json' } }],
-    },
-  },
-}
-```
-Hide example:
-```typescript
-{
-  // ...
-  displayOptions: {
-    hide: {
-      // hide this parameter when `resource` is either `'user'` or `'organization'` and `operation` is `'getRepositories'`
-      resource: ['user', 'organization'],
-      operation: ['getRepositories'],
-    },
-  },
-}
-```
-You can also show/hide based on the node's version using `@version`:
-```typescript
-{
-  displayOptions: {
-    show: {
-      // only show for versions earlier than 1.4
-      '@version': [{ _cnd: { lt: 1.4 } }],
-    },
-  },
-}
-```
+## Names
 
-## Loading dynamic options
-Most properties are entirely defined in the code, but sometimes some
-data needs to be fetched dynamically. For that case, you can use one of:
+- `name` is camelCase and made of full words, prefixed by its context so that it is unique in the node: `mediaEditTitle`, `mediaSubtitleFile`, `userNotifyEmail`.
+- A field that identifies the target of an operation says so: `userEditIdentityEmail`, not `userEditEmail`.
+- **Names and option values are saved in users' workflows.** Once a version is published, renaming or removing one breaks those workflows (see [Versioning and release](versioning.md)).
 
-### loadOptionsMethod
-For `options` / `multiOptions`:
+## `displayOptions`
+
+Each per-operation file starts with a constant holding the conditions of the operation, used by every field of the file:
+
 ```typescript
-{
-  displayName: 'Category',
-  name: 'categoryId',
-  type: 'options',
-  typeOptions: {
-    loadOptionsMethod: 'getCategories',
-  },
-  default: '',
-  description: 'Choose a category',
-}
-```
-Node class:
-```typescript
-methods = {
-  loadOptions: {
-    async getCategories(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-      // Make an API call and return an array of { name, value }
-      return [];
-    },
-  },
+const showOnlyForUserNotify = {
+	operation: ['notifyuser'],
+	resource: ['user'],
 };
 ```
 
-### resourceLocator
-Used when the user can either choose from a list or specify an ID manually:
+A field that also depends on another field spreads the constant and adds its own condition:
+
 ```typescript
-{
-  displayName: 'Tool',
-  name: 'tool',
-  type: 'resourceLocator',
-  default: { mode: 'list', value: '' },
-  required: true,
-  description: 'The tool to use',
-  modes: [
-    {
-      displayName: 'From List',
-      name: 'list',
-      type: 'list',
-      typeOptions: {
-        searchListMethod: 'getTools',
-        searchable: true,
-      },
-    },
-    {
-      displayName: 'ID',
-      name: 'id',
-      type: 'string',
-    },
-  ],
-}
-```
-Node class:
-```typescript
-methods = {
-  listSearch: {
-    async getTools(this: ILoadOptionsFunctions) {
-      // Return items suitable for a searchable list
-    },
-  },
-};
+displayOptions: {
+	show: {
+		...showOnlyForUserNotify,
+		userNotifyIdentity: ['userid'],
+	},
+},
 ```
 
-### resourceMapper
-Use when the **schema is dynamic**, e.g. Google Sheets, where columns
-can change:
-```typescript
-{
-  displayName: 'Parameters',
-  name: 'parameters',
-  type: 'resourceMapper',
-  default: {
-    mappingMode: 'defineBelow',
-    value: null,
-  },
-  noDataExpression: true,
-  required: true,
-  typeOptions: {
-    loadOptionsDependsOn: ['tool.value'],
-    resourceMapper: {
-      resourceMapperMethod: 'getToolParameters',
-      hideNoDataError: true,
-      addAllFields: false,
-      supportAutoMap: false,
-      mode: 'add',
-      fieldWords: {
-        singular: 'parameter',
-        plural: 'parameters',
-      },
-    },
-  },
-  displayOptions: {
-    show: {
-      inputMode: ['manual'],
-    },
-  },
-}
-```
-Node class:
-```typescript
-export async function getToolParameters(
-  this: ILoadOptionsFunctions,
-): Promise<ResourceMapperFields> {
-  // Implementation omitted; build fields based on the external tool
-  return { fields: [] };
-}
-```
-Use `resourceMapper` **only when necessary**, as it is more advanced.
+## Required and optional fields
+
+- What the API requires is a top-level field with `required: true`.
+- Everything optional goes in one `collection` named `additionalFields…`, labelled `Additional Fields`, with `placeholder: 'Add Field'` and `default: {}`. Its options are sorted alphabetically by `displayName`.
+- An optional field has an empty default. Never put a value in a default that would be sent as it is (a bare prefix, for instance).
+
+## Recurring fields
+
+- **Language**: `type: 'options'`, `options: languageOptions`.
+- **Optional flag of a media** (Published, Unlisted): `type: 'options'`, `options: yesNoUndefinedOptions`, `default: 'undefined'`. `Undefined` is the visible default of a field added to the collection and means "do not send"; convert with `toYesNo`.
+- **Channel**: three fields, `Channel Parent ID`, `Channel Parent Path` and `Channel Parent Reference`. The user types the bare value; `channelIdentifier` adds the `mscid-` / `mscpath-` / `mscref-` prefix, and does not add it twice.
+- **File to upload**: a `string` field holding the name of the input binary field, `default: 'data'`.
+- **User to act on**: by ID or email, with a selector and one field per choice (see `user/get.ts`, `user/notify.ts`).
+- **Dropdown loaded from the API**: `typeOptions: { loadOptionsMethod: '…' }` with a method of `Nudgis.node.ts`. Follow the wording of the existing dropdowns: a label such as `Annotation Type Name or ID` and a description that offers the expression alternative.
+
+## Texts
+
+- `displayName` is in Title Case.
+- A `description` says what the value is, in one sentence without a final period; several sentences each end with a period. A boolean description starts with `Whether`.
+- Give an example in `placeholder` or `hint` when the format is not obvious (`v123456789abcdefghij`).
+- n8n's lint checks these wordings; run `npm run lint:fix`, then `make lint`.
+
+## Sensitive values
+
+A node parameter is stored in clear in the workflow, whatever its `typeOptions`. Do not add a field for a secret (a user password, an API key): use an API flow that needs none, such as **Notify User**, which lets the user choose a password from an email.

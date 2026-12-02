@@ -11,6 +11,7 @@ Nudgis is an enterprise and educational video platform used to host, enrich, sea
 - [Credentials](#credentials)
 - [Compatibility](#compatibility)
 - [Usage](#usage)
+- [Development](#development)
 - [Resources](#resources)
 - [Version history](#version-history)
 
@@ -84,6 +85,16 @@ Nudgis prefixes its object identifiers according to the content type:
 ### File uploads
 
 **Upload Media**, **Upload Audio Track** and **Upload Subtitle** read the file from a binary field of the input item. Give the name of that field (default: `data`), as produced by a previous node such as _Read/Write Files from Disk_ or _HTTP Request_.
+
+## Development
+
+Commands are `make` targets; `make` alone lists them.
+
+- `make install`: install the dependencies.
+- `make lint` and `make build`: check and compile the node; both must pass before a change is proposed.
+- `make run`: start a local n8n on `http://localhost:5678` with the node loaded. Testing an operation needs a Nudgis platform and an API key.
+
+The conventions of the code base are described in [AGENTS.md](AGENTS.md) and in the [.agents](.agents) folder.
 
 ## Resources
 

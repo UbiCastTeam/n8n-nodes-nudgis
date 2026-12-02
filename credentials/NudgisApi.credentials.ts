@@ -13,7 +13,10 @@ export class NudgisApi implements ICredentialType {
 
 	documentationUrl = 'https://github.com/UbiCastTeam/n8n-nodes-nudgis/#credentials';
 
-	icon: Icon = 'file:../icons/nudgis.svg';
+	icon: Icon = {
+		light: 'file:../icons/nudgis.svg',
+		dark: 'file:../icons/nudgis.dark.svg',
+	};
 
 	properties: INodeProperties[] = [
 		{
