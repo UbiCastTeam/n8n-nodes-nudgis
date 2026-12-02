@@ -38,4 +38,6 @@ The agent's part stops before step 1: code, `CHANGELOG.md` text if asked, lint a
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests and on pushes to `main`: `npm ci`, `npm run lint`, `npm run build`.
+`.github/workflows/ci.yml` runs on pull requests and on pushes to `main`: `npm ci --ignore-scripts`, `npm run lint`, `npm run build`.
+
+Both workflows install with `--ignore-scripts`: lint and build need no native module, and `isolated-vm` (a dependency of `n8n-workflow`) fails to compile on a Node version it ships no prebuilt binary for.
