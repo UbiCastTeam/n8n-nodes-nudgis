@@ -105,6 +105,6 @@ The conventions of the code base are described in [AGENTS.md](AGENTS.md) and in 
 
 ## Version history
 
-### 0.1.0
+### 1.0.0
 
 Initial release with support for media, annotations, audio tracks, subtitles and users. See [CHANGELOG.md](CHANGELOG.md).
