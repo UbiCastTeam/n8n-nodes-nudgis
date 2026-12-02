@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { languageOptions, yesNoUndefinedOptions } from '../../GenericFunctions';
 
 const showOnlyForMediaAdd = {
 	operation: ['uploadmedia'],
@@ -13,7 +14,7 @@ export const mediaAdd: INodeProperties[] = [
 	  required: true,
 	  default: 'data',
 	  displayOptions: { show: showOnlyForMediaAdd },
-	  description: "Variable name of HTTP request answer",
+	  description: 'Name of the input binary field containing the media file',
 	},
 	{
 		displayName: 'Media Title',
@@ -57,22 +58,28 @@ export const mediaAdd: INodeProperties[] = [
 				displayName: 'Channel Parent ID',
 				name: 'mediaChannelID',
 				type: 'string',
-				default: 'mscid-',
-				description: 'Specify the channel by its unique identifier (20 characters beginning with c and containing only letters and digits) like mscid-c1251427e17b7o2plfg',
+				default: '',
+				placeholder: 'c1251427e17b7o2plfg',
+				description:
+					'Unique identifier of the parent channel (20 characters beginning with c and containing only letters and digits). The mscid- prefix is added automatically.',
 			},
 			{
 				displayName: 'Channel Parent Path',
 				name: 'mediaChannelPath',
 				type: 'string',
-				default: 'mscpath-',
-				description: 'Specify the channel by its path like mscpath-Main channel title/Sub channel title/Test channel title',
+				default: '',
+				placeholder: 'Main channel title/Sub channel title',
+				description:
+					'Path of the parent channel, with the channel titles separated by a slash. The mscpath- prefix is added automatically.',
 			},
 			{
 				displayName: 'Channel Parent Reference',
 				name: 'mediaChannelRef',
 				type: 'string',
-				default: 'mscref-',
-				description: 'Specify the channel by its external reference (12345 for the example) like mscref-12345',
+				default: '',
+				placeholder: '12345',
+				description:
+					'External reference of the parent channel. The mscref- prefix is added automatically.',
 			},
 			{
 				displayName: 'Creation Date',
@@ -98,37 +105,7 @@ export const mediaAdd: INodeProperties[] = [
 			  displayName: 'Media Language',
 			  name: 'mediaLanguage',
 			  type: 'options',
-			  options: [
-			  	{ name: 'Arabic', value: 'ara' },
-			  	{ name: 'Bulgarian', value: 'bul' },
-			  	{ name: 'Catalan', value: 'cat' },
-			  	{ name: 'Chinese', value: 'chi' },
-			  	{ name: 'Croatian', value: 'hrv' },
-			  	{ name: 'Czech', value: 'cze' },
-			  	{ name: 'Danish', value: 'dan' },
-			  	{ name: 'Dutch', value: 'dut' },
-			  	{ name: 'English', value: 'eng' },
-			  	{ name: 'Finnish', value: 'fin' },
-			  	{ name: 'French', value: 'fre' },
-			  	{ name: 'German', value: 'ger' },
-			  	{ name: 'Greek', value: 'gre' },
-			  	{ name: 'Hindi', value: 'hin' },
-			  	{ name: 'Hungarian', value: 'hun' },
-			  	{ name: 'Italian', value: 'ita' },
-			  	{ name: 'Japanese', value: 'jpn' },
-			  	{ name: 'Korean', value: 'kor' },
-			  	{ name: 'Latvian', value: 'lav' },
-			  	{ name: 'Lithuanian', value: 'lit' },
-			  	{ name: 'Malay', value: 'may' },
-			  	{ name: 'Polish', value: 'pol' },
-			  	{ name: 'Portuguese', value: 'por' },
-			  	{ name: 'Romanian', value: 'rum' },
-			  	{ name: 'Russian', value: 'rus' },
-			  	{ name: 'Slovak', value: 'slo' },
-			  	{ name: 'Slovenian', value: 'slv' },
-			  	{ name: 'Spanish', value: 'spa' },
-			  	{ name: 'Swedish', value: 'swe' },
-			  ],
+			  options: languageOptions,
 			  default: 'eng',
 			  description: 'Select the media language'
 			},
@@ -136,20 +113,7 @@ export const mediaAdd: INodeProperties[] = [
 				displayName: 'Published',
 				name: 'mediaPublished',
 				type: 'options',
-				options: [
-					{
-						name: 'Undefined',
-						value: 'undefined',
-					},
-					{
-						name: 'Yes',
-						value: 'true',
-					},
-					{
-						name: 'No',
-						value: 'false',
-					},
-				],
+				options: yesNoUndefinedOptions,
 				default: 'undefined',
 				description: 'Whether the media is set as published',
 			},
@@ -178,20 +142,7 @@ export const mediaAdd: INodeProperties[] = [
 				displayName: 'Unlisted',
 				name: 'mediaUnlisted',
 				type: 'options',
-				options: [
-					{
-						name: 'Undefined',
-						value: 'undefined',
-					},
-					{
-						name: 'Yes',
-						value: 'true',
-					},
-					{
-						name: 'No',
-						value: 'false',
-					},
-				],
+				options: yesNoUndefinedOptions,
 				default: 'undefined',
 				description: 'Whether the media is set as unlisted. Unlisted media are displayed only to users with permission to edit them.',
 			},

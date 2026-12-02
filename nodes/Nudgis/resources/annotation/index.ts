@@ -25,11 +25,11 @@ export const annotationInformation: INodeProperties[] = [
 						method: 'POST',
 						url: '/api/v2/annotations/post/',
 						body: {
-							oid: '={{ $parameter.MediaAnnotationId }}',
-							type_slug: '={{ $parameter.MediaAnnotationType }}',
-							time: '={{ $parameter.MediaAnnotationTime }}',
-							title: '={{ $parameter.MediaAnnotationTitle }}',
-							content: '={{ $parameter.additionalFieldsMediaAddAnnotation.MediaAnnotationTitleContent || undefined }}',
+							oid: '={{ $parameter.mediaAnnotationId }}',
+							type_slug: '={{ $parameter.mediaAnnotationType }}',
+							time: '={{ $parameter.mediaAnnotationTime }}',
+							title: '={{ $parameter.mediaAnnotationTitle }}',
+							content: '={{ $parameter.additionalFieldsMediaAddAnnotation.mediaAnnotationContent || undefined }}',
 						},
 						headers: {
 							'Content-Type': 'multipart/form-data',

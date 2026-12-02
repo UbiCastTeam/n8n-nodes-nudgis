@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { languageOptions } from '../../GenericFunctions';
 
 const showOnlyForMediaSubtitle = {
 	operation: ['uploadsubtitle'],
@@ -8,7 +9,7 @@ const showOnlyForMediaSubtitle = {
 export const subtitleAdd: INodeProperties[] = [
 	{
 		displayName: 'Media ID',
-		name: 'mediaSubtileId',
+		name: 'mediaSubtitleId',
 		type: 'string',
 		required: true,
 		default: '',
@@ -19,7 +20,7 @@ export const subtitleAdd: INodeProperties[] = [
 	},
 	{
 		displayName: 'Subtitle Title',
-		name: 'mediaSubtileTitle',
+		name: 'mediaSubtitleTitle',
 		type: 'string',
 		default: '',
 		placeholder: 'English 🏴󠁧󠁢󠁥󠁮󠁧󠁿',
@@ -28,39 +29,9 @@ export const subtitleAdd: INodeProperties[] = [
 	},
 	{
 		displayName: 'Subtitle Language',
-		name: 'mediaSubtileLanguage',
+		name: 'mediaSubtitleLanguage',
 		type: 'options',
-		options: [
-			{ name: 'Arabic', value: 'ara' },
-			{ name: 'Bulgarian', value: 'bul' },
-			{ name: 'Catalan', value: 'cat' },
-			{ name: 'Chinese', value: 'chi' },
-			{ name: 'Croatian', value: 'hrv' },
-			{ name: 'Czech', value: 'cze' },
-			{ name: 'Danish', value: 'dan' },
-			{ name: 'Dutch', value: 'dut' },
-			{ name: 'English', value: 'eng' },
-			{ name: 'Finnish', value: 'fin' },
-			{ name: 'French', value: 'fre' },
-			{ name: 'German', value: 'ger' },
-			{ name: 'Greek', value: 'gre' },
-			{ name: 'Hindi', value: 'hin' },
-			{ name: 'Hungarian', value: 'hun' },
-			{ name: 'Italian', value: 'ita' },
-			{ name: 'Japanese', value: 'jpn' },
-			{ name: 'Korean', value: 'kor' },
-			{ name: 'Latvian', value: 'lav' },
-			{ name: 'Lithuanian', value: 'lit' },
-			{ name: 'Malay', value: 'may' },
-			{ name: 'Polish', value: 'pol' },
-			{ name: 'Portuguese', value: 'por' },
-			{ name: 'Romanian', value: 'rum' },
-			{ name: 'Russian', value: 'rus' },
-			{ name: 'Slovak', value: 'slo' },
-			{ name: 'Slovenian', value: 'slv' },
-			{ name: 'Spanish', value: 'spa' },
-			{ name: 'Swedish', value: 'swe' },
-		],
+		options: languageOptions,
 		default: 'eng',
 		description: 'The subtitle language. By default, the video language is used or the site language if the video has no language set.',
 		displayOptions: { show: showOnlyForMediaSubtitle },
@@ -68,7 +39,7 @@ export const subtitleAdd: INodeProperties[] = [
 	},
 	{
 		displayName: 'Subtitle File',
-		name: 'mediaSubtileFile',
+		name: 'mediaSubtitleFile',
 		type: 'string',
 		required: true,
 		default: 'data',
@@ -86,7 +57,7 @@ export const subtitleAdd: INodeProperties[] = [
 		options: [
 			{
 				displayName: 'Validated',
-				name: 'mediaSubtileValidated',
+				name: 'mediaSubtitleValidated',
 				type: 'boolean',
 				default: false,
 				description: 'Whether the subtitle should be published',

@@ -21,14 +21,17 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 - Edit Media
 - Get Media
 - Get Media URL
-- Search Medias
+- Search Media
 - Delete Media
 - Add Annotation
-- Upload Subtitles
+- Upload Subtitle
+- Get Subtitle URL
 - Upload Audio Track
 - Add User
 - Edit User
 - Get User
+- Get Users
+- Notify User
 
 
 ## Credentials

@@ -13,10 +13,7 @@ export class NudgisApi implements ICredentialType {
 
 	documentationUrl = 'https://github.com/UbiCastTeam/n8n-nodes-nudgis/#credentials';
 
-	icon: Icon = {
-		light: 'file:../icons/nudgis.light.svg',
-		dark: 'file:../icons/nudgis.dark.svg',
-	};
+	icon: Icon = 'file:../icons/nudgis.svg';
 
 	properties: INodeProperties[] = [
 		{
@@ -29,7 +26,7 @@ export class NudgisApi implements ICredentialType {
 		},
 		{
 			displayName: 'Nudgis URL',
-			name: 'NudgisUrl',
+			name: 'nudgisUrl',
 			type: 'string',
 			placeholder: 'e.g. https://nudgis.ubicast.tv',
 			required: true,
@@ -48,7 +45,7 @@ export class NudgisApi implements ICredentialType {
 
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: '={{$credentials.NudgisUrl}}',
+			baseURL: '={{$credentials.nudgisUrl}}',
 			url: '/api/v2/',
 			method: 'GET',
 		},

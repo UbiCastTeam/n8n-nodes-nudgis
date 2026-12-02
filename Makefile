@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install build lint dev start test clean
+.PHONY: help install build lint run pack clean
 
 help:
 	@printf "Usage: make <target>\n\n"
@@ -20,8 +20,8 @@ build:
 lint:
 	npm run lint
 
-dev:
-	N8N_UNVERIFIED_PACKAGES_ENABLED=1 npm run dev
+run: install
+	N8N_UNVERIFIED_PACKAGES_ENABLED=1 npm_config_allow_scripts=sqlite3 npm run dev
 
 pack:
 	npm pack

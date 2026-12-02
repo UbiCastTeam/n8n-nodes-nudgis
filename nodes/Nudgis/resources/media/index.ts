@@ -1,10 +1,22 @@
-import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
+import type {
+	IDataObject,
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	INodeProperties,
+} from 'n8n-workflow';
 import { mediaAdd } from './add';
 import { mediaDelete } from './delete';
 import { mediaDownload } from './download';
 import { mediaEdit } from './edit';
 import { mediaGet } from './get';
 import { mediaSearch } from './search';
+import {
+	appendFilledFields,
+	channelIdentifier,
+	createFileFormData,
+	toNudgisDate,
+	toYesNo,
+} from '../../GenericFunctions';
 
 const showOnlyForMedias = {
 	resource: ['media'],
@@ -48,7 +60,7 @@ export const mediaInformation: INodeProperties[] = [
 						method: 'GET',
 						url: '/api/v2/download/',
 						qs: {
-							formats: '={{$parameter.mediaFormat.join(",")}}',
+							formats: '={{$parameter.mediaFormat}}',
 							oid: '={{$parameter.mediaDownloadId}}',
 							quality: '={{$parameter.mediaQuality}}',
 							redirect: 'no',
@@ -72,25 +84,18 @@ export const mediaInformation: INodeProperties[] = [
 							description: '={{$parameter.mediaEditDescription  || undefined }}',
 							oid: '={{$parameter.mediaEditId}}',
 							categories: '={{ $parameter.mediaCategories.length > 0 ? $parameter.mediaCategories.join("\\n") : undefined }}',
-							channel: `={{
-							  $parameter.additionalFieldsMediaEdit.mediaEditChannelOID ||
-							  $parameter.additionalFieldsMediaEdit.mediaEditChannelPath ||
-							  $parameter.additionalFieldsMediaEdit.mediaEditChannelRef ||
-							  $parameter.additionalFieldsMediaEdit.mediaEditChannelSpeaker ||
-							  undefined
-							}}`,
 							channel_create: 'yes',
-							creation: '={{ $parameter.additionalFieldsMediaEdit.mediaEditCreationDate }}',
-							end_publication_date: '={{ $parameter.additionalFieldsMediaEdit.mediaEditEndPublicationDate }}',
-							external_reference: '={{$parameter.mediaEditExternalReference  || undefined }}',
+							external_ref:
+								'={{ $parameter.additionalFieldsMediaEdit.mediaEditExternalReference || undefined }}',
 							language: '={{ $parameter.additionalFieldsMediaEdit.mediaEditLanguage || undefined}}',
 							title: '={{ $parameter.mediaEditTitle  || undefined}}',
-							unlisted: '={{ $parameter.additionalFieldsMediaEdit.mediaEditUnlisted  === "true" ? "yes" : $parameter.additionalFieldsMediaEdit.mediaEditUnlisted  === "false" ? "no" : undefined }}',
-							validated: '={{ $parameter.additionalFieldsMediaEdit.mediaEditPublished  === "true" ? "yes" : $parameter.additionalFieldsMediaEdit.mediaEditPublished  === "false" ? "no" : undefined }}',
 							speaker: '={{ $parameter.additionalFieldsMediaEdit.mediaEditSpeakerName || undefined }}',
 							speaker_email: '={{ $parameter.additionalFieldsMediaEdit.mediaEditSpeakerEmail || undefined }}',
 							speaker_id: '={{ $parameter.additionalFieldsMediaEdit.mediaEditSpeakerID || undefined }}',
 						},
+					},
+					send: {
+						preSend: [preSendMediaEdit],
 					},
 				},
 			},
@@ -120,8 +125,8 @@ export const mediaInformation: INodeProperties[] = [
 						url: '/api/v2/search/',
 						qs: {
 							search: '={{$parameter.mediaKeyword}}',
-							exact: '={{$parameter.mediaExact}}',
-							fields: '={{$parameter.mediaFields.join("_")}}',
+							exact: '={{$parameter.mediaExact ? "yes" : "no"}}',
+							fields: '={{$parameter.mediaFields.join("_") || undefined}}',
 							content: '={{$parameter.mediaType.join("")}}',
 						},
 					},
@@ -162,118 +167,64 @@ Callbacks for FormData
 https://github.com/n8n-io/n8n/issues/17823
 */
 
-async function preSendMediaAdd( this: IExecuteSingleFunctions, requestOptions: IHttpRequestOptions ): Promise<IHttpRequestOptions> {
+async function preSendMediaAdd(this: IExecuteSingleFunctions, requestOptions: IHttpRequestOptions) {
+	const formData = await createFileFormData(this, this.getNodeParameter('mediaFile') as string);
+	const categories = this.getNodeParameter('mediaCategories', []) as string[];
+	const additionalFields = this.getNodeParameter('additionalFieldsMediaAdd', {}) as Record<
+		string,
+		string
+	>;
 
-	const item = this.getInputData();
-	const binaryInputField = this.getNodeParameter('mediaFile', 0) as string;
-    const binaryData = item.binary?.[binaryInputField];
-	const fileBuffer = await this.helpers.getBinaryDataBuffer(binaryInputField);
-
-
-	const mediaTitle = this.getNodeParameter('mediaTitle', 0) as string;
-
-	const mediaDescription = this.getNodeParameter('mediaDescription', 0) as string;
-
-	const mediaCategories = this.getNodeParameter('mediaCategories', 0) as string[];
-
-	const mediaChannelID = this.getNodeParameter('additionalFieldsMediaAdd.mediaChannelID', 0) as string;
-
-	const mediaChannelPath = this.getNodeParameter('additionalFieldsMediaAdd.mediaChannelPath', 0) as string;
-
-	const mediaChannelRef = this.getNodeParameter('additionalFieldsMediaAdd.mediaChannelRef', 0) as string;
-
-	const mediaCreationDate = this.getNodeParameter('additionalFieldsMediaAdd.mediaCreationDate', 0) as string;
-
-	const mediaEndPublicationDate = this.getNodeParameter('additionalFieldsMediaAdd.mediaEndPublicationDate',0) as string;
-
-	const mediaExternalReference = this.getNodeParameter('additionalFieldsMediaAdd.mediaExternalReference',0) as string;
-
-	const mediaLanguage = this.getNodeParameter('additionalFieldsMediaAdd.mediaLanguage', 0) as string;
-
-	const mediaPublished = this.getNodeParameter('additionalFieldsMediaAdd.mediaPublished',0) as string;
-
-	const mediaSpeakerEmail = this.getNodeParameter('additionalFieldsMediaAdd.mediaSpeakerEmail', 0) as string;
-
-	const mediaSpeakerName = this.getNodeParameter('additionalFieldsMediaAdd.mediaSpeakerName', 0) as string;
-
-	const mediaSpeakerID = this.getNodeParameter('additionalFieldsMediaAdd.mediaSpeakerID', 0) as string;
-
-	const mediaUnlisted = this.getNodeParameter('additionalFieldsMediaAdd.mediaUnlisted',0) as string;
-
-	const formData = new FormData();
-
-	if (!binaryData) {
-		throw new Error('binaryData is undefined');
-    }
-
-	formData.append(
-		'file',
-		new Blob([fileBuffer], {
-			type: binaryData.mimeType || 'application/octet-stream',
-		}),
-		binaryData.fileName || 'file'
-	);
-
-	if (mediaTitle) {
-		formData.append('title', mediaTitle);
-	}
-
-	if (mediaDescription) {
-		formData.append('description', mediaDescription);
-	}
-
-	if (mediaCategories && mediaCategories.length > 0) {
-	    formData.append('categories', mediaCategories.join('\n'));
-	}
-
-	if (mediaChannelID) {
-		formData.append('channel', mediaChannelID);
-	}
-
-	if (mediaChannelPath) {
-		formData.append('channel', mediaChannelPath);
-	}
-
-	if (mediaChannelRef) {
-		formData.append('channel', mediaChannelRef);
-	}
-
-	if (mediaCreationDate) {
-		formData.append('creation', mediaCreationDate);
-	}
-
-	if (mediaEndPublicationDate) {
-	    formData.append('end_publication_date', mediaEndPublicationDate);
-	}
-
-	if (mediaExternalReference) {
-	    formData.append('external_reference', mediaExternalReference);
-	}
-
-	if (mediaLanguage) {
-		formData.append('language', mediaLanguage);
-	}
-
-	if (mediaPublished !== 'undefined') {
-	    formData.append('validated', mediaPublished === 'true' ? 'yes' : 'no');
-	}
-
-	if (mediaSpeakerEmail) {
-		formData.append('speaker_email', mediaSpeakerEmail);
-	}
-
-	if (mediaSpeakerName) {
-		formData.append('speaker_name', mediaSpeakerName);
-	}
-
-	if (mediaSpeakerID) {
-		formData.append('speaker_id', mediaSpeakerID);
-	}
-
-	if (mediaUnlisted !== 'undefined') {
-	    formData.append('unlisted', mediaUnlisted === 'true' ? 'yes' : 'no');
-	}
+	appendFilledFields(formData, {
+		title: this.getNodeParameter('mediaTitle', '') as string,
+		description: this.getNodeParameter('mediaDescription', '') as string,
+		categories: categories.join('\n'),
+		channel: channelIdentifier(
+			additionalFields.mediaChannelID,
+			additionalFields.mediaChannelPath,
+			additionalFields.mediaChannelRef,
+		),
+		creation: toNudgisDate(additionalFields.mediaCreationDate),
+		end_publication_date: toNudgisDate(additionalFields.mediaEndPublicationDate),
+		external_ref: additionalFields.mediaExternalReference,
+		language: additionalFields.mediaLanguage,
+		speaker_email: additionalFields.mediaSpeakerEmail,
+		speaker_id: additionalFields.mediaSpeakerID,
+		speaker_name: additionalFields.mediaSpeakerName,
+		unlisted: toYesNo(additionalFields.mediaUnlisted),
+		validated: toYesNo(additionalFields.mediaPublished),
+	});
 
 	requestOptions.body = formData;
+	return requestOptions;
+}
+
+async function preSendMediaEdit(this: IExecuteSingleFunctions, requestOptions: IHttpRequestOptions) {
+	const body = requestOptions.body as IDataObject;
+	const additionalFields = this.getNodeParameter('additionalFieldsMediaEdit', {}) as Record<
+		string,
+		string
+	>;
+
+	const computedFields = {
+		channel:
+			channelIdentifier(
+				additionalFields.mediaEditChannelID,
+				additionalFields.mediaEditChannelPath,
+				additionalFields.mediaEditChannelRef,
+			) ||
+			additionalFields.mediaEditSpeakerName ||
+			undefined,
+		creation: toNudgisDate(additionalFields.mediaEditCreationDate),
+		end_publication_date: toNudgisDate(additionalFields.mediaEditEndPublicationDate),
+		unlisted: toYesNo(additionalFields.mediaEditUnlisted),
+		validated: toYesNo(additionalFields.mediaEditPublished),
+	};
+	for (const [fieldName, value] of Object.entries(computedFields)) {
+		if (value !== undefined) {
+			body[fieldName] = value;
+		}
+	}
+
 	return requestOptions;
 }

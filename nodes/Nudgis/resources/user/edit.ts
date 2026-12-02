@@ -7,8 +7,8 @@ const showOnlyForUserEdit = {
 
 export const userEdit: INodeProperties[] = [
 	{
-		displayName: 'User Email',
-		name: 'userEditEmail',
+		displayName: 'User to Edit (Email)',
+		name: 'userEditIdentityEmail',
 		type: 'string',
 		default: '',
 		description: 'Email of the user to edit',
@@ -37,12 +37,6 @@ export const userEdit: INodeProperties[] = [
 				default: '',
 			},
 			{
-				displayName: 'User Email',
-				name: 'userEditEmail',
-				type: 'string',
-				default: '',
-			},
-			{
 				displayName: 'User First Name',
 				name: 'userEditFirstName',
 				type: 'string',
@@ -55,29 +49,8 @@ export const userEdit: INodeProperties[] = [
 				default: '',
 			},
 			{
-				displayName: 'User Login',
-				name: 'userEditUserLogin',
-				type: 'string',
-				default: '',
-			},
-			{
-				displayName: 'User Password',
-				name: 'userEditPassword',
-				type: 'string',
-				typeOptions: {
-					password: true,
-				},
-				default: '',
-			},
-			{
 				displayName: 'User Position',
 				name: 'userEditPosition',
-				type: 'string',
-				default: '',
-			},
-			{
-				displayName: 'User Speaker ID',
-				name: 'userEditSpeakerID',
 				type: 'string',
 				default: '',
 			},

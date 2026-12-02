@@ -2,6 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 import { userAdd } from './add';
 import { userEdit } from './edit';
 import { userGet } from './get';
+import { userNotify } from './notify';
 
 const showOnlyForUsers = {
 	resource: ['user'],
@@ -35,6 +36,17 @@ export const userInformation: INodeProperties[] = [
 							'Content-Type': 'multipart/form-data',
 						},
 					},
+					output: {
+						postReceive: [
+							{
+								type: 'setKeyValue',
+								properties: {
+									id: '={{ $responseItem.id }}',
+									message: '={{ $responseItem.message }}',
+								},
+							},
+						],
+					},
 				},
 			},
 			{
@@ -47,32 +59,29 @@ export const userInformation: INodeProperties[] = [
 						method: 'POST',
 						url: '/api/v2/users/edit/',
 						body: {
-							email: '={{ $parameter.userEditEmail || undefined }}',
+							email: '={{ $parameter.userEditIdentityEmail }}',
 							company: '={{ $parameter.additionalFields.userEditCompany || undefined }}',
 							country: '={{ $parameter.additionalFields.userEditCountry || undefined }}',
 							first_name: '={{ $parameter.additionalFields.userEditFirstName || undefined }}',
 							last_name: '={{ $parameter.additionalFields.userEditLastName || undefined }}',
-							username: '={{ $parameter.additionalFields.userEditUserLogin || undefined }}',
-							password: '={{ $parameter.additionalFields.userEditPassword || undefined }}',
 							position: '={{ $parameter.additionalFields.userEditPosition || undefined }}',
-							speaker_id: '={{ $parameter.additionalFields.userEditSpeakerID || undefined }}',
-							storage_quota: '={{ $parameter.additionalFields.userEditStorageQuota !== "" ? $parameter.additionalFields.storage_quota : undefined }}',
+							storage_quota: '={{ $parameter.additionalFields.userEditStorageQuota !== "" ? $parameter.additionalFields.userEditStorageQuota : undefined }}',
 						},
 						headers: {
 							'Content-Type': 'multipart/form-data',
 						},
 					},
-				},
-			},
-			{
-				name: 'Get Users',
-				value: 'getusers',
-				action: 'Get users',
-				description: 'Get a list of users',
-				routing: {
-					request: {
-						method: 'GET',
-						url: '/api/v2/users/',
+					output: {
+						postReceive: [
+							{
+								type: 'setKeyValue',
+								properties: {
+									id: '={{ $responseItem.id }}',
+									message: '={{ $responseItem.message }}',
+									changed: '={{ $responseItem.changed }}',
+								},
+							},
+						],
 					},
 				},
 			},
@@ -92,10 +101,56 @@ export const userInformation: INodeProperties[] = [
 					},
 				},
 			},
+			{
+				name: 'Get Users',
+				value: 'getusers',
+				action: 'Get users',
+				description: 'Get a list of users',
+				routing: {
+					request: {
+						method: 'GET',
+						url: '/api/v2/users/',
+						qs: {
+							limit: '={{$parameter.userLimit}}',
+						},
+					},
+					output: {
+						postReceive: [
+							{
+								type: 'rootProperty',
+								properties: {
+									property: 'users',
+								},
+							},
+						],
+					},
+				},
+			},
+			{
+				name: 'Notify User',
+				value: 'notifyuser',
+				action: 'Notify user',
+				description:
+					'Email a user about their account, or send a password reset if the account is already in use',
+				routing: {
+					request: {
+						method: 'POST',
+						url: '/api/v2/users/notify/',
+						body: {
+							id: '={{ $parameter.userNotifyID || undefined }}',
+							email: '={{ $parameter.userNotifyEmail || undefined }}',
+						},
+						headers: {
+							'Content-Type': 'multipart/form-data',
+						},
+					},
+				},
+			},
 		],
 		default: 'getuser',
 	},
 	...userAdd,
 	...userEdit,
 	...userGet,
+	...userNotify,
 ];

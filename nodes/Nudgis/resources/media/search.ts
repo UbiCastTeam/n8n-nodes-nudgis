@@ -13,7 +13,7 @@ export const mediaSearch: INodeProperties[] = [
 		type: 'boolean',
 		displayOptions: { show: showOnlyForMediaSearch },
 		default: false,
-		description: 'Whether return only exact matches',
+		description: 'Whether to return only exact matches',
 	},
 	{
 		displayName: 'Search Keyword',
@@ -34,7 +34,7 @@ export const mediaSearch: INodeProperties[] = [
 		options: [
 			{
 				name: 'Company',
-				value: 'Company',
+				value: 'company',
 			},
 			{
 				name: 'Description',

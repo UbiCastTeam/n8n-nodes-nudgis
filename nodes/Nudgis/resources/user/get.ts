@@ -38,6 +38,7 @@ export const userGet: INodeProperties[] = [
 		hint: 'Specify the user by its unique identifier',
 		displayOptions: {
 			show: {
+				...showOnlyForUserGet,
 				userInfo: ['userid'],
 			},
 		},
@@ -49,6 +50,7 @@ export const userGet: INodeProperties[] = [
 		default: '',
 		displayOptions: {
 			show: {
+				...showOnlyForUserGet,
 				userInfo: ['useremail'],
 			},
 		},

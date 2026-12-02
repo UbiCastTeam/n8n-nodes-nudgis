@@ -21,7 +21,7 @@ export const mediaDelete: INodeProperties[] = [
 		displayName: 'Force Delete',
 		name: 'mediaDeleteForce',
 		type: 'boolean',
-		description: 'Whether the recycle bin feature is enabled, you can force a real deletion with this parameter',
+		description: 'Whether to delete the media permanently instead of moving it to the recycle bin',
 		displayOptions: { show: showOnlyForMediaDelete },
 		default: false,
 	},

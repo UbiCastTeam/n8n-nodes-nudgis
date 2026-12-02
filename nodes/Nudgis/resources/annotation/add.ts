@@ -8,7 +8,7 @@ const showOnlyForMediaAnnotation = {
 export const annotationAdd: INodeProperties[] = [
 	{
 		displayName: 'Media ID',
-		name: 'MediaAnnotationId',
+		name: 'mediaAnnotationId',
 		type: 'string',
 		default: '',
 		required: true,
@@ -17,7 +17,7 @@ export const annotationAdd: INodeProperties[] = [
 	},
 	{
 		displayName: 'Annotation Type Name or ID',
-		name: 'MediaAnnotationType',
+		name: 'mediaAnnotationType',
 		type: 'options',
 		typeOptions: {
 		      loadOptionsMethod: 'getAnnotationType',
@@ -29,7 +29,7 @@ export const annotationAdd: INodeProperties[] = [
 	},
 	{
 		displayName: 'Annotation Time',
-		name: 'MediaAnnotationTime',
+		name: 'mediaAnnotationTime',
 		type: 'number',
 		default: 0,
 		required: true,
@@ -43,7 +43,7 @@ export const annotationAdd: INodeProperties[] = [
 	},
 	{
 		displayName: 'Annotation Title',
-		name: 'MediaAnnotationTitle',
+		name: 'mediaAnnotationTitle',
 		type: 'string',
 		default: '',
 		required: true,
@@ -59,7 +59,7 @@ export const annotationAdd: INodeProperties[] = [
 		options: [
 			{
 				displayName: 'Annotation Content',
-				name: 'MediaAnnotationTitleContent',
+				name: 'mediaAnnotationContent',
 				type: 'string',
 				default: '',
 				description: 'The annotation text content',

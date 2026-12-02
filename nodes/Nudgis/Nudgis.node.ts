@@ -10,7 +10,7 @@ export class Nudgis implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Nudgis by UbiCast',
 		name: 'nudgis',
-	    icon: { light: 'file:../../icons/nudgis.light.svg', dark: 'file:../../icons/nudgis.dark.svg' },
+		icon: 'file:../../icons/nudgis.svg',
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -23,10 +23,7 @@ export class Nudgis implements INodeType {
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [{ name: 'nudgisApi', required: true }],
 		requestDefaults: {
-			baseURL: '={{$credentials?.NudgisUrl}}',
-			headers: {
-				'api-key': '={{$credentials.apiKey}}',
-			},
+			baseURL: '={{$credentials?.nudgisUrl}}',
 		},
 		properties: [
 			{
@@ -67,48 +64,37 @@ export class Nudgis implements INodeType {
 	};
 
 	methods = {
-	 loadOptions: {
-	 		async getCategories(this: ILoadOptionsFunctions) {
-	 			const response = await apiRequest(
-	 				this,
-	 				'GET',
-	 				'/api/v2/categories',
-	 			);
+		loadOptions: {
+			async getCategories(this: ILoadOptionsFunctions) {
+				const response = await apiRequest(this, 'GET', '/api/v2/categories/');
 
-	 			return response.data.map((item: [string, string]) => ({
-	 				name: item[1],
-	 				value: item[0],
-	 			}));
-	 		},
-	 		async getAnnotationType(this: ILoadOptionsFunctions) {
-	 			const response = await apiRequest(
-	 				this,
-	 				'GET',
-	 				'/api/v2/annotations/types/list',
-	 			);
-	 			return response.types
-/*	 			    .filter(
-	 			        (item: { enable_social?: boolean; disabled?: boolean }) =>
-	 			            item.editorial && !item.disabled
-	 			    )*/
-		 			.filter(
-		 			    (item: {
-		 			        editorial?: boolean;
-		 			        enable_social?: boolean;
-		 			        disabled?: boolean;
-		 			        internal_type?: string;
-		 			    }) =>
-		 			        (item.editorial === true &&
-		 			            !item.enable_social &&
-		 			            !item.disabled &&
-		 			            item.internal_type === '') ||
-		 			        item.internal_type === 'chapter'
-		 			)
-	 			    .map((item: { label: string; slug: string }) => ({
-	 			        name: item.label,
-	 			        value: item.slug,
-	 			    }));
-	 		},
-	 	},
-	 }
+				return response.data.map((item: [string, string]) => ({
+					name: item[1],
+					value: item[0],
+				}));
+			},
+			async getAnnotationType(this: ILoadOptionsFunctions) {
+				const response = await apiRequest(this, 'GET', '/api/v2/annotations/types/list/');
+
+				return response.types
+					.filter(
+						(item: {
+							editorial?: boolean;
+							enable_social?: boolean;
+							disabled?: boolean;
+							internal_type?: string;
+						}) =>
+							(item.editorial === true &&
+								!item.enable_social &&
+								!item.disabled &&
+								item.internal_type === '') ||
+							item.internal_type === 'chapter',
+					)
+					.map((item: { label: string; slug: string }) => ({
+						name: item.label,
+						value: item.slug,
+					}));
+			},
+		},
+	};
 }
