@@ -5,12 +5,6 @@ const showOnlyForUserGet = {
 	resource: ['user'],
 };
 
-const showOnlyForUserGetUsers = {
-	operation: ['getusers'],
-	resource: ['user'],
-};
-
-
 export const userGet: INodeProperties[] = [
 	{
 		displayName: 'User ID or Email',
@@ -54,17 +48,5 @@ export const userGet: INodeProperties[] = [
 				userInfo: ['useremail'],
 			},
 		},
-	},
-	{
-		displayName: 'Limit',
-		name: 'userLimit',
-		type: 'number',
-		displayOptions: { show: showOnlyForUserGetUsers },
-		typeOptions: {
-			maxValue: 500,
-			minValue: 1,
-		},
-		default: 50,
-		description: "Maximum number of results returned",
 	},
 ];

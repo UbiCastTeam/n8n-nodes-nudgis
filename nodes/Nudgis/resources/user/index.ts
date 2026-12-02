@@ -102,31 +102,6 @@ export const userInformation: INodeProperties[] = [
 				},
 			},
 			{
-				name: 'Get Users',
-				value: 'getusers',
-				action: 'Get users',
-				description: 'Get a list of users',
-				routing: {
-					request: {
-						method: 'GET',
-						url: '/api/v2/users/',
-						qs: {
-							limit: '={{$parameter.userLimit}}',
-						},
-					},
-					output: {
-						postReceive: [
-							{
-								type: 'rootProperty',
-								properties: {
-									property: 'users',
-								},
-							},
-						],
-					},
-				},
-			},
-			{
 				name: 'Notify User',
 				value: 'notifyuser',
 				action: 'Notify user',
