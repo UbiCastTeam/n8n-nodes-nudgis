@@ -1,0 +1,60 @@
+import type { INodeProperties } from 'n8n-workflow';
+
+const showOnlyForSubtitleGet = {
+	operation: ['getsubtitleurl'],
+	resource: ['subtitle'],
+};
+
+export const subtitleGet: INodeProperties[] = [
+	{
+		displayName: 'Media ID',
+		name: 'mediaDownloadId',
+		type: 'string',
+		required: true,
+		hint: 'Enter a media ID like v123456789abcdefghij',
+		displayOptions: { show: showOnlyForSubtitleGet },
+		default: '',
+		description: "The media ID to retrieve",
+	},
+	{
+		displayName: 'Subtitle Language',
+		name: 'SubtitleLanguage',
+		type: 'options',
+		options: [
+			{ name: 'All', value: 'all' },
+			{ name: 'Arabic', value: 'ara' },
+			{ name: 'Bulgarian', value: 'bul' },
+			{ name: 'Catalan', value: 'cat' },
+			{ name: 'Chinese', value: 'chi' },
+			{ name: 'Croatian', value: 'hrv' },
+			{ name: 'Czech', value: 'cze' },
+			{ name: 'Danish', value: 'dan' },
+			{ name: 'Dutch', value: 'dut' },
+			{ name: 'English', value: 'eng' },
+			{ name: 'Finnish', value: 'fin' },
+			{ name: 'French', value: 'fre' },
+			{ name: 'German', value: 'ger' },
+			{ name: 'Greek', value: 'gre' },
+			{ name: 'Hindi', value: 'hin' },
+			{ name: 'Hungarian', value: 'hun' },
+			{ name: 'Italian', value: 'ita' },
+			{ name: 'Japanese', value: 'jpn' },
+			{ name: 'Korean', value: 'kor' },
+			{ name: 'Latvian', value: 'lav' },
+			{ name: 'Lithuanian', value: 'lit' },
+			{ name: 'Malay', value: 'may' },
+			{ name: 'Polish', value: 'pol' },
+			{ name: 'Portuguese', value: 'por' },
+			{ name: 'Romanian', value: 'rum' },
+			{ name: 'Russian', value: 'rus' },
+			{ name: 'Slovak', value: 'slo' },
+			{ name: 'Slovenian', value: 'slv' },
+			{ name: 'Spanish', value: 'spa' },
+			{ name: 'Swedish', value: 'swe' },
+		],
+		default: 'all',
+		description: 'The subtitle track language code',
+		displayOptions: { show: showOnlyForSubtitleGet },
+
+	},
+];

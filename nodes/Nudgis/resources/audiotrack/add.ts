@@ -1,0 +1,96 @@
+import type { INodeProperties } from 'n8n-workflow';
+
+const showOnlyFormediaAudioTrack = {
+	operation: ['uploadaudiotrack'],
+	resource: ['audiotrack'],
+};
+
+export const audiotrackAdd: INodeProperties[] = [
+	{
+		displayName: 'Media ID',
+		name: 'mediaAudioTrackId',
+		type: 'string',
+		required: true,
+		default: '',
+		hint: 'Enter a media ID like v123456789abcdefghij',
+		placeholder: 'v123456789abcdefghij',
+		description: 'The object ID of the media to which the subtitle will be added',
+		displayOptions: { show: showOnlyFormediaAudioTrack },
+	},
+	{
+		displayName: 'Audio Track Title',
+		name: 'mediaAudioTrackTitle',
+		type: 'string',
+		default: '',
+		placeholder: 'English 🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+		description: 'The desired title for this track',
+		displayOptions: { show: showOnlyFormediaAudioTrack },
+	},
+	{
+		displayName: 'Audio Track Language',
+		name: 'mediaAudioTrackLanguage',
+		type: 'options',
+		options: [
+			{ name: 'Arabic', value: 'ara' },
+			{ name: 'Bulgarian', value: 'bul' },
+			{ name: 'Catalan', value: 'cat' },
+			{ name: 'Chinese', value: 'chi' },
+			{ name: 'Croatian', value: 'hrv' },
+			{ name: 'Czech', value: 'cze' },
+			{ name: 'Danish', value: 'dan' },
+			{ name: 'Dutch', value: 'dut' },
+			{ name: 'English', value: 'eng' },
+			{ name: 'Finnish', value: 'fin' },
+			{ name: 'French', value: 'fre' },
+			{ name: 'German', value: 'ger' },
+			{ name: 'Greek', value: 'gre' },
+			{ name: 'Hindi', value: 'hin' },
+			{ name: 'Hungarian', value: 'hun' },
+			{ name: 'Italian', value: 'ita' },
+			{ name: 'Japanese', value: 'jpn' },
+			{ name: 'Korean', value: 'kor' },
+			{ name: 'Latvian', value: 'lav' },
+			{ name: 'Lithuanian', value: 'lit' },
+			{ name: 'Malay', value: 'may' },
+			{ name: 'Polish', value: 'pol' },
+			{ name: 'Portuguese', value: 'por' },
+			{ name: 'Romanian', value: 'rum' },
+			{ name: 'Russian', value: 'rus' },
+			{ name: 'Slovak', value: 'slo' },
+			{ name: 'Slovenian', value: 'slv' },
+			{ name: 'Spanish', value: 'spa' },
+			{ name: 'Swedish', value: 'swe' },
+		],
+		default: 'eng',
+		description: 'The audio track language code',
+		displayOptions: { show: showOnlyFormediaAudioTrack },
+
+	},
+	{
+		displayName: 'Audio Track File',
+		name: 'mediaAudioTrackFile',
+		type: 'string',
+		required: true,
+		default: 'data',
+		placeholder: 'data',
+		description: 'Input binary property containing the audio file',
+		displayOptions: { show: showOnlyFormediaAudioTrack },
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFieldsMediaAudioTrack',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: showOnlyFormediaAudioTrack },
+		options: [
+			{
+				displayName: 'Contains Description',
+				name: 'mediaAudioTrackDescription',
+				type: 'boolean',
+				default: false,
+				description: 'Whether the audio track is for audio description',
+			}
+		]
+	},
+];

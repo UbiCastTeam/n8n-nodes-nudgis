@@ -1,0 +1,96 @@
+import type { INodeProperties } from 'n8n-workflow';
+
+const showOnlyForMediaSubtitle = {
+	operation: ['uploadsubtitle'],
+	resource: ['subtitle'],
+};
+
+export const subtitleAdd: INodeProperties[] = [
+	{
+		displayName: 'Media ID',
+		name: 'mediaSubtileId',
+		type: 'string',
+		required: true,
+		default: '',
+		hint: 'Enter a media ID like v123456789abcdefghij',
+		placeholder: 'v123456789abcdefghij',
+		description: 'The object ID of the media to which the subtitle will be added',
+		displayOptions: { show: showOnlyForMediaSubtitle },
+	},
+	{
+		displayName: 'Subtitle Title',
+		name: 'mediaSubtileTitle',
+		type: 'string',
+		default: '',
+		placeholder: 'English 🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+		description: 'Optional subtitle title. Defaults to the uploaded file name.',
+		displayOptions: { show: showOnlyForMediaSubtitle },
+	},
+	{
+		displayName: 'Subtitle Language',
+		name: 'mediaSubtileLanguage',
+		type: 'options',
+		options: [
+			{ name: 'Arabic', value: 'ara' },
+			{ name: 'Bulgarian', value: 'bul' },
+			{ name: 'Catalan', value: 'cat' },
+			{ name: 'Chinese', value: 'chi' },
+			{ name: 'Croatian', value: 'hrv' },
+			{ name: 'Czech', value: 'cze' },
+			{ name: 'Danish', value: 'dan' },
+			{ name: 'Dutch', value: 'dut' },
+			{ name: 'English', value: 'eng' },
+			{ name: 'Finnish', value: 'fin' },
+			{ name: 'French', value: 'fre' },
+			{ name: 'German', value: 'ger' },
+			{ name: 'Greek', value: 'gre' },
+			{ name: 'Hindi', value: 'hin' },
+			{ name: 'Hungarian', value: 'hun' },
+			{ name: 'Italian', value: 'ita' },
+			{ name: 'Japanese', value: 'jpn' },
+			{ name: 'Korean', value: 'kor' },
+			{ name: 'Latvian', value: 'lav' },
+			{ name: 'Lithuanian', value: 'lit' },
+			{ name: 'Malay', value: 'may' },
+			{ name: 'Polish', value: 'pol' },
+			{ name: 'Portuguese', value: 'por' },
+			{ name: 'Romanian', value: 'rum' },
+			{ name: 'Russian', value: 'rus' },
+			{ name: 'Slovak', value: 'slo' },
+			{ name: 'Slovenian', value: 'slv' },
+			{ name: 'Spanish', value: 'spa' },
+			{ name: 'Swedish', value: 'swe' },
+		],
+		default: 'eng',
+		description: 'The subtitle language. By default, the video language is used or the site language if the video has no language set.',
+		displayOptions: { show: showOnlyForMediaSubtitle },
+
+	},
+	{
+		displayName: 'Subtitle File',
+		name: 'mediaSubtileFile',
+		type: 'string',
+		required: true,
+		default: 'data',
+		placeholder: 'data',
+		description: 'Input binary property containing the .srt or .vtt subtitle file',
+		displayOptions: { show: showOnlyForMediaSubtitle },
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFieldsMediaSubtitle',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: showOnlyForMediaSubtitle },
+		options: [
+			{
+				displayName: 'Validated',
+				name: 'mediaSubtileValidated',
+				type: 'boolean',
+				default: false,
+				description: 'Whether the subtitle should be published',
+			}
+		]
+	},
+];
