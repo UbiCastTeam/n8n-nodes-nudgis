@@ -17,29 +17,25 @@ How to work on a change in this repository, and how to verify it.
 
 ## Verify
 
-There is no automated test suite. A change is verified in three steps.
+A change is verified in three steps. See [Testing](testing.md) for the tests themselves.
 
-### 1. Lint and build
+### 1. Lint, build and tests
 
 ```bash
 make lint > /tmp/lint.log 2>&1; grep -E "error|warning|problems" /tmp/lint.log
 make build > /tmp/build.log 2>&1; tail -5 /tmp/build.log
+make test > /tmp/test.log 2>&1; grep -E "FAIL|Test Files|Tests " /tmp/test.log
 ```
 
-Both must be clean. If a fix does not work or a new problem appears, stop and report instead of iterating.
+All three must be clean. If a fix does not work or a new problem appears, stop and report instead of iterating.
 
-### 2. Check the request without a Nudgis instance
+### 2. Cover the change with a test
 
-The built node can be exercised with a throwaway script kept **outside** the repository:
+A new operation, field or rule comes with its request test; a bug fix comes with the test that would have caught it. Check the cases that matter: nothing optional set, every optional field set, a field added but left empty.
 
-- resolve the `routing.request` expressions of an operation with the expression engine of `n8n-workflow` (`new Workflow({ … }).expression.getSimpleParameterValue(…)`), using the real node class from `dist/` as node type;
-- call a `preSend` function with a fake context providing `getNodeParameter` and the two binary helpers, and print the resulting body.
+### 3. Run it against Nudgis
 
-Check the cases that matter: nothing optional set, every optional field set, a field added but left empty.
-
-### 3. Run it in n8n
-
-`make run` starts n8n with the node. This step needs a Nudgis instance and an API key, so it is done by the user or with credentials the user provides. State clearly in the summary what was checked on a real instance and what was not.
+`make test-e2e` runs the node in a real n8n against a Nudgis platform, and `make run` starts n8n for a manual check. Both need a Nudgis instance and an API key, so they are done by the user or with credentials the user provides. State clearly in the summary what was checked on a real instance and what was not.
 
 ## When something that worked breaks
 

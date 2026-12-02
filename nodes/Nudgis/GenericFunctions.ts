@@ -3,6 +3,7 @@ import type {
 	IExecuteSingleFunctions,
 	IHttpRequestOptions,
 	ILoadOptionsFunctions,
+	INodeExecutionData,
 	INodePropertyOptions,
 } from 'n8n-workflow';
 
@@ -65,7 +66,7 @@ export async function apiRequest(
 export async function createFileFormData(
 	context: IExecuteSingleFunctions,
 	binaryPropertyName: string,
-) {
+): Promise<FormData> {
 	const binaryData = context.helpers.assertBinaryData(binaryPropertyName);
 	const fileBuffer = await context.helpers.getBinaryDataBuffer(binaryPropertyName);
 
@@ -119,4 +120,11 @@ const dateWithoutTimeZone = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(\.\d+)?$/;
 
 export function toNudgisDate(date: string | undefined) {
 	return date ? String(date).replace(dateWithoutTimeZone, '$1 $2') : date;
+}
+
+export async function removeApiKey(this: IExecuteSingleFunctions, items: INodeExecutionData[]) {
+	for (const item of items) {
+		delete item.json.api_key;
+	}
+	return items;
 }

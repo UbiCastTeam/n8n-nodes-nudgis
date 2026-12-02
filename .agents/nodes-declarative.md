@@ -40,7 +40,12 @@ Shape the response with `routing.output.postReceive`, declaratively:
 - `filter` to keep some items (the subtitle language);
 - `setKeyValue` to return chosen keys only.
 
-**Never return an API key.** `users/add/` and `users/edit/` answer with the `api_key` of the user; both operations keep only `id`, `message` (and `changed`) with `setKeyValue`. Apply the same to any new operation whose response carries a secret.
+**Never return an API key.** The user endpoints answer with the `api_key` of the user:
+
+- Add User and Edit User keep only `id`, `message` (and `changed`) with `setKeyValue`;
+- Get User and Get Users return whole user objects, so they end their `postReceive` with the `removeApiKey` function of `GenericFunctions.ts`, the one case where a function is needed because no declarative action removes a key.
+
+Apply one of the two to any new operation whose response carries a secret.
 
 ## Expressions
 

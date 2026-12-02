@@ -1,10 +1,11 @@
 # Code in the node
 
-The node has no `execute` method. Code exists in three places only:
+The node has no `execute` method. Code exists in four places only:
 
 - **`preSend` functions**, at the bottom of a resource `index.ts`, for uploads and computed values (see [Routing](nodes-declarative.md));
+- **one `postReceive` function**, `removeApiKey`, for the output of the user operations (see [Routing](nodes-declarative.md));
 - **`loadOptions` methods** in `Nudgis.node.ts`, for the dropdowns filled from the API;
-- **`GenericFunctions.ts`**, the helpers shared by the two above.
+- **`GenericFunctions.ts`**, the helpers shared by the above.
 
 ## Rules
 

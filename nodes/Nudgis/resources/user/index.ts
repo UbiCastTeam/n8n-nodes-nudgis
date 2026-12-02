@@ -3,6 +3,7 @@ import { userAdd } from './add';
 import { userEdit } from './edit';
 import { userGet } from './get';
 import { userNotify } from './notify';
+import { removeApiKey } from '../../GenericFunctions';
 
 const showOnlyForUsers = {
 	resource: ['user'],
@@ -99,6 +100,17 @@ export const userInformation: INodeProperties[] = [
 							email: '={{ $parameter.userInfoEmail || undefined }}',
 						},
 					},
+					output: {
+						postReceive: [
+							{
+								type: 'rootProperty',
+								properties: {
+									property: 'user',
+								},
+							},
+							removeApiKey,
+						],
+					},
 				},
 			},
 			{
@@ -122,6 +134,7 @@ export const userInformation: INodeProperties[] = [
 									property: 'users',
 								},
 							},
+							removeApiKey,
 						],
 					},
 				},
