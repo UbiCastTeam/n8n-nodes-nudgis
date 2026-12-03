@@ -52,7 +52,6 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 - **Add User**: add a user to Nudgis.
 - **Get User**: retrieve a user from their ID or email.
-- **Get Users**: list users.
 - **Edit User**: update the profile and the storage quota of a user, identified by email.
 - **Notify User**: email a user about their account, identified by ID or email. The email lets the user choose a password when the account has a local one.
 
