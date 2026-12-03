@@ -1,4 +1,5 @@
-# Publishes this n8n community node package to npm on every version tag push.
+# Stages this n8n community node package on npm on every version tag push.
+# The version becomes public only once a maintainer has approved it on npm.
 #
 # Starting May 1 2026, n8n requires all community nodes to be published via
 # GitHub Actions with npm provenance statements. This workflow satisfies that
@@ -7,35 +8,23 @@
 #
 # ─── PREREQUISITES ─────────────────────────────────────────────────────────────
 #
-# @n8n/node-cli ≥ 0.23.0 is required. Earlier versions do not support the
-# provenance flag passed by `npm run release` in CI, and the publish step will
-# fail. Check the version installed in this project with:
-#
-#   npm list @n8n/node-cli
-#
-# To upgrade, add @n8n/node-cli@latest as a dev dependency using your package manager.
+# npm staged publishing requires npm CLI ≥ 11.15.0 and Node ≥ 22.14. The Node LTS
+# installed by this workflow provides both.
 #
 # ─── ONE-TIME SETUP ────────────────────────────────────────────────────────────
 #
-# Option A — OIDC Trusted Publishing (recommended, no long-lived secrets):
+# npm authentication uses OIDC trusted publishing: there is no npm token and no
+# secret to create in this repository.
+#
 #   1. Log in to npmjs.com and open your package's settings.
-#   2. Under "Publish access" → "Trusted Publishers", click "Add a publisher".
+#   2. Under "Trusted publishing", add a publisher.
 #   3. Select GitHub Actions and fill in:
 #        Repository owner: <your-github-username-or-org>
 #        Repository name:  <your-repo-name>
 #        Workflow name:    publish.yml
-#        Environment:      (leave blank unless you use GitHub Environments)
-#   4. Leave the NPM_TOKEN secret unset in this repository. GitHub's OIDC
-#      token is used instead — no secret ever touches your repo settings.
-#
-# Option B — npm Automation Token (fallback):
-#   1. On npmjs.com: Access Tokens → Generate New Token → Granular Access Token.
-#      Scope it to this package with "Read and write" publish permission.
-#   2. In GitHub: Settings → Secrets and variables → Actions → New secret.
-#      Name it NPM_TOKEN and paste the token value.
-#
-# Both options work with --provenance. Provenance is signed by GitHub's OIDC
-# infrastructure regardless of how npm authentication is handled.
+#        Environment:      (leave blank)
+#   4. In "Allowed actions", keep only `npm stage publish`: this workflow never
+#      publishes directly.
 #
 # ─── TAG CONVENTION ────────────────────────────────────────────────────────────
 #
@@ -45,12 +34,17 @@
 #
 # ─── RELEASE PROCESS ───────────────────────────────────────────────────────────
 #
-# Run the following command locally to start an interactive release:
+#   1. Run the following command locally to start an interactive release:
 #
-#   npm run release
+#        npm run release
 #
-# This will lint, build, prompt for a version bump, update the changelog,
-# commit, tag, and push — which triggers this workflow to publish to npm.
+#      It lints, builds, prompts for a version bump, updates the changelog,
+#      commits, tags, and pushes — which triggers this workflow.
+#   2. This workflow lints, builds and stages the version on npm.
+#   3. A maintainer with write access to the package approves the staged version,
+#      with two-factor authentication: on npmjs.com in the "Staged Packages" tab,
+#      or with `npm stage list <package-name>` then `npm stage approve <stage-id>`.
+#      Only then is the version installable.
 
 name: Publish
 
@@ -63,11 +57,12 @@ on:
 
 jobs:
   publish:
-    name: Publish to npm
+    name: Stage on npm
     runs-on: ubuntu-latest
 
     permissions:
-      # Required to mint an OIDC token for npm provenance attestation.
+      # Required to mint the OIDC token used to authenticate to npm and to sign
+      # the provenance attestation.
       id-token: write
       # Scoped down from the default (write) for least-privilege publishing.
       contents: read
@@ -84,16 +79,15 @@ jobs:
       - name: Install dependencies
         run: "npm ci --ignore-scripts"
 
-      - name: Release
-        # Publishes to npm with a provenance attestation (requires id-token: write above).
-        # Lint and build run automatically as part of the release process.
-        #
-        # Option A (OIDC): leave NPM_TOKEN unset — the token step is skipped and
-        #   npm uses the OIDC exchange instead.
-        # Option B (token): set NPM_TOKEN in repo secrets — it is written to
-        #   .npmrc here before publishing.
-        run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm run release
+      - name: Run lint
+        run: "npm run lint"
+
+      - name: Run build
+        run: "npm run build"
+
+      - name: Stage the release on npm
+        # `npm run release` cannot be used here: in CI it publishes directly.
+        run: "npm stage publish --provenance"
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # The prepublishOnly script of package.json refuses to run without it.
+          RELEASE_MODE: "true"
