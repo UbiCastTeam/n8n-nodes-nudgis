@@ -31,8 +31,11 @@ The package version is in `package.json`. Any change of version comes with its e
 The release is run by the user, not by the agent: it commits, tags and pushes.
 
 1. `npm run release` (`n8n-node release`) lints, builds, asks for the version bump, updates the changelog, commits, tags and pushes.
-2. The tag (`X.Y.Z`, no `v` prefix) triggers `.github/workflows/publish.yml`, which publishes to npm with a provenance statement, as n8n requires for community nodes.
-3. npm authentication is either OIDC trusted publishing (no secret) or the `NPM_TOKEN` repository secret; the header of `publish.yml` documents both setups.
+2. The tag (`X.Y.Z`, no `v` prefix) triggers `.github/workflows/publish.yml`, which lints, builds and **stages** the version on npm (`npm stage publish`) with a provenance statement, as n8n requires for community nodes. A staged version is not public.
+3. A maintainer with write access to the package approves the staged version with two-factor authentication, on npmjs.com ("Staged Packages" tab) or with `npm stage approve <stage-id>`. Only then is the version installable.
+4. npm authentication is OIDC trusted publishing: no secret is stored in the repository. The header of `publish.yml` documents the one-time setup on npmjs.com.
+
+Never publish or stage from a local machine: the version would carry no provenance, and a published version number cannot be reused.
 
 The agent's part stops before step 1: code, `CHANGELOG.md` text if asked, lint and build green, summary of the modified files.
 
