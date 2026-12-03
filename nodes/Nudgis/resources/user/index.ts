@@ -50,6 +50,22 @@ export const userInformation: INodeProperties[] = [
 				},
 			},
 			{
+				name: 'Get User',
+				value: 'getuser',
+				action: 'Get user',
+				description: 'Get a user information',
+				routing: {
+					request: {
+						method: 'GET',
+						url: '/api/v2/users/get/',
+						qs: {
+							id: '={{ $parameter.userInfoID || undefined }}',
+							email: '={{ $parameter.userInfoEmail || undefined }}',
+						},
+					},
+				},
+			},
+			{
 				name: 'Edit User',
 				value: 'edituser',
 				action: 'Edit user',
@@ -82,22 +98,6 @@ export const userInformation: INodeProperties[] = [
 								},
 							},
 						],
-					},
-				},
-			},
-			{
-				name: 'Get User',
-				value: 'getuser',
-				action: 'Get user',
-				description: 'Get a user information',
-				routing: {
-					request: {
-						method: 'GET',
-						url: '/api/v2/users/get/',
-						qs: {
-							id: '={{ $parameter.userInfoID || undefined }}',
-							email: '={{ $parameter.userInfoEmail || undefined }}',
-						},
 					},
 				},
 			},

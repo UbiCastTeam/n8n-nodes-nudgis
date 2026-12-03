@@ -51,6 +51,21 @@ export const mediaInformation: INodeProperties[] = [
 				},
 			},
 			{
+				name: 'Get Media',
+				value: 'getmedia',
+				action: 'Get media',
+				description: 'Get a media information',
+				routing: {
+					request: {
+						method: 'GET',
+						url: '/api/v2/medias/get/',
+						qs: {
+							oid: '={{$parameter.mediaId}}',
+						},
+					},
+				},
+			},
+			{
 				name: 'Get Media URL',
 				value: 'getmediaurl',
 				action: 'Get media url',
@@ -64,6 +79,24 @@ export const mediaInformation: INodeProperties[] = [
 							oid: '={{$parameter.mediaDownloadId}}',
 							quality: '={{$parameter.mediaQuality}}',
 							redirect: 'no',
+						},
+					},
+				},
+			},
+			{
+				name: 'Search Media',
+				value: 'searchmedia',
+				action: 'Search media',
+				description: 'Search for medias within Nudgis',
+				routing: {
+					request: {
+						method: 'GET',
+						url: '/api/v2/search/',
+						qs: {
+							search: '={{$parameter.mediaKeyword}}',
+							exact: '={{$parameter.mediaExact ? "yes" : "no"}}',
+							fields: '={{$parameter.mediaFields.join("_") || undefined}}',
+							content: '={{$parameter.mediaType.join("")}}',
 						},
 					},
 				},
@@ -96,39 +129,6 @@ export const mediaInformation: INodeProperties[] = [
 					},
 					send: {
 						preSend: [preSendMediaEdit],
-					},
-				},
-			},
-			{
-				name: 'Get Media',
-				value: 'getmedia',
-				action: 'Get media',
-				description: 'Get a media information',
-				routing: {
-					request: {
-						method: 'GET',
-						url: '/api/v2/medias/get/',
-						qs: {
-							oid: '={{$parameter.mediaId}}',
-						},
-					},
-				},
-			},
-			{
-				name: 'Search Media',
-				value: 'searchmedia',
-				action: 'Search media',
-				description: 'Search for medias within Nudgis',
-				routing: {
-					request: {
-						method: 'GET',
-						url: '/api/v2/search/',
-						qs: {
-							search: '={{$parameter.mediaKeyword}}',
-							exact: '={{$parameter.mediaExact ? "yes" : "no"}}',
-							fields: '={{$parameter.mediaFields.join("_") || undefined}}',
-							content: '={{$parameter.mediaType.join("")}}',
-						},
 					},
 				},
 			},

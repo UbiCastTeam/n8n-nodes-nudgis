@@ -18,6 +18,24 @@ export const subtitleInformation: INodeProperties[] = [
 		},
 		options: [
 			{
+				name: 'Upload Subtitle',
+				value: 'uploadsubtitle',
+				action: 'Upload subtitle',
+				description: 'Upload a subtitle file to a media',
+				routing: {
+					request: {
+						method: 'POST',
+						url: '/api/v2/subtitles/add/',
+						headers: {
+							'Content-Type': 'multipart/form-data',
+						},
+					},
+					send: {
+						preSend: [preSendMediaAddSubtitle],
+					},
+				},
+			},
+			{
 				name: 'Get Subtitle URL',
 				value: 'getsubtitleurl',
 				action: 'Get subtitle url',
@@ -52,24 +70,6 @@ export const subtitleInformation: INodeProperties[] = [
 								},
 							},
 						],
-					},
-				},
-			},
-			{
-				name: 'Upload Subtitle',
-				value: 'uploadsubtitle',
-				action: 'Upload subtitle',
-				description: 'Upload a subtitle file to a media',
-				routing: {
-					request: {
-						method: 'POST',
-						url: '/api/v2/subtitles/add/',
-						headers: {
-							'Content-Type': 'multipart/form-data',
-						},
-					},
-					send: {
-						preSend: [preSendMediaAddSubtitle],
 					},
 				},
 			},
