@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-nudgis",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Miscellaneous"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/UbiCastTeam/n8n-nodes-nudgis/#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/UbiCastTeam/n8n-nodes-nudgis"
+			}
+		]
+	}
+}
