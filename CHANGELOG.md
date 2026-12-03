@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.0.1
+## 1.0.2
+
+- No change to the node. Replaces 1.0.1, which was unpublished, and carries the updated
+  package description.
+
+## 1.0.1 (unpublished)
 
 - No change to the node. First version published through GitHub Actions, with an npm provenance
   statement.
