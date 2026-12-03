@@ -7,7 +7,7 @@ help:
 	@printf "%-10s %s\n" "install" "Install dependencies"
 	@printf "%-10s %s\n" "build"   "Build the project"
 	@printf "%-10s %s\n" "lint"    "Run the linter"
-	@printf "%-10s %s\n" "dev"     "Start development server"
+	@printf "%-10s %s\n" "run"     "Start development server"
 	@printf "%-10s %s\n" "pack"     "Generate archive"
 	@printf "%-10s %s\n" "clean"   "Remove build artifacts"
 
