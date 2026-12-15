@@ -104,14 +104,4 @@ The conventions of the code base are described in [AGENTS.md](AGENTS.md) and in 
 
 ## Version history
 
-### 1.0.2
-
-Same node as 1.0.0. Replaces 1.0.1, which was unpublished, and carries the updated package description.
-
-### 1.0.1 (unpublished)
-
-Same node as 1.0.0, published through GitHub Actions with an npm provenance statement.
-
-### 1.0.0
-
-Initial release with support for media, annotations, audio tracks, subtitles and users. See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md).

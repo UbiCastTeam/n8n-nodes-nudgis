@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Changes for n8n linting submission process
+
 ## 1.0.2
 
 - No change to the node. Replaces 1.0.1, which was unpublished, and carries the updated
