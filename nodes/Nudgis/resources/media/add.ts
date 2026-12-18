@@ -82,6 +82,14 @@ export const mediaAdd: INodeProperties[] = [
 					'External reference of the parent channel. The mscref- prefix is added automatically.',
 			},
 			{
+				displayName: 'Channel Parent Speaker',
+				name: 'mediaChannelSpeaker',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to put the media in the personal channel of the speaker given in Speaker Email or Speaker ID. Ignored when another channel field is filled.',
+			},
+			{
 				displayName: 'Creation Date',
 				name: 'mediaCreationDate',
 				type: 'dateTime',

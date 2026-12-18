@@ -40,7 +40,7 @@ displayOptions: {
 
 - **Language**: `type: 'options'`, `options: languageOptions`.
 - **Optional flag of a media** (Published, Unlisted): `type: 'options'`, `options: yesNoUndefinedOptions`, `default: 'undefined'`. `Undefined` is the visible default of a field added to the collection and means "do not send"; convert with `toYesNo`.
-- **Channel**: three fields, `Channel Parent ID`, `Channel Parent Path` and `Channel Parent Reference`. The user types the bare value; `channelIdentifier` adds the `mscid-` / `mscpath-` / `mscref-` prefix, and does not add it twice.
+- **Channel**: given by ID, path or reference. The user types the bare value; `channelIdentifier` adds the `mscid-` / `mscpath-` / `mscref-` prefix, and does not add it twice. A fourth choice, the personal channel of the speaker, sends the keyword `mscspeaker`. Upload Media has the four as optional fields (`Channel Parent ID`, `Path`, `Reference`, `Speaker`); Move Media has a `Destination` selector and one field per choice. Edit Media never sends a channel: moving a media is the job of Move Media, because on `medias/edit` Nudgis resolves `mscspeaker` from the speaker already saved on the media, not from the one sent in the same request.
 - **File to upload**: a `string` field holding the name of the input binary field, `default: 'data'`.
 - **User to act on**: by ID or email, with a selector and one field per choice (see `user/get.ts`, `user/notify.ts`).
 - **Dropdown loaded from the API**: `typeOptions: { loadOptionsMethod: '…' }` with a method of `Nudgis.node.ts`. Follow the wording of the existing dropdowns: a label such as `Annotation Type Name or ID` and a description that offers the expression alternative.

@@ -37,7 +37,8 @@ Each per-operation file exports an array named `<resource><Operation>` (`mediaAd
 | `media`      | Get Media          | `GET /api/v2/medias/get/`               | —                          |
 | `media`      | Get Media URL      | `GET /api/v2/download/`                 | —                          |
 | `media`      | Search Media       | `GET /api/v2/search/`                   | —                          |
-| `media`      | Edit Media         | `POST /api/v2/medias/edit/`             | `preSend` (channel, dates, flags) |
+| `media`      | Edit Media         | `POST /api/v2/medias/edit/`             | `preSend` (dates, flags)   |
+| `media`      | Move Media         | `POST /api/v2/medias/edit/`             | `preSend` (channel)        |
 | `media`      | Delete Media       | `POST /api/v2/medias/delete/`           | —                          |
 | `subtitle`   | Upload Subtitle    | `POST /api/v2/subtitles/add/`           | `preSend` (file)           |
 | `subtitle`   | Get Subtitle URL   | `GET /api/v2/subtitles/`                | `postReceive`              |
@@ -58,7 +59,7 @@ Two dropdowns are loaded from the API by `methods.loadOptions` in `Nudgis.node.t
 | `apiRequest(context, method, path)`     | Authenticated request for `loadOptions`                                                  |
 | `createFileFormData(context, name)`     | Builds the `FormData` of an upload from a binary field; fails if the field is missing    |
 | `appendFilledFields(formData, fields)`  | Appends only the fields that have a value                                                |
-| `channelIdentifier(id, path, reference)`| Returns the first filled value with its `mscid-` / `mscpath-` / `mscref-` prefix         |
+| `channelIdentifier(id, path, reference, speakerChannel)` | Returns the first filled value with its `mscid-` / `mscpath-` / `mscref-` prefix, or `mscspeaker` when only the flag is set |
 | `toYesNo(value)`                        | Boolean or Yes/No/Undefined choice → `yes`, `no` or nothing                              |
 | `toNudgisDate(date)`                    | n8n date without time zone → `YYYY-MM-DD HH:MM:SS`; dates with a time zone pass through  |
 
