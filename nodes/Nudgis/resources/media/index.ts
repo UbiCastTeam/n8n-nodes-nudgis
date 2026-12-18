@@ -199,16 +199,22 @@ async function preSendMediaAdd(this: IExecuteSingleFunctions, requestOptions: IH
 		string
 	>;
 
+	const destination = this.getNodeParameter('mediaDestination', 'defaultchannel') as string;
+	const channel = channelIdentifier(
+		this.getNodeParameter('mediaChannelID', '') as string,
+		this.getNodeParameter('mediaChannelPath', '') as string,
+		this.getNodeParameter('mediaChannelRef', '') as string,
+		destination === 'speakerchannel',
+	);
+	if (!channel && destination !== 'defaultchannel') {
+		throw new NodeOperationError(this.getNode(), 'No destination channel given');
+	}
+
 	appendFilledFields(formData, {
 		title: this.getNodeParameter('mediaTitle', '') as string,
 		description: this.getNodeParameter('mediaDescription', '') as string,
 		categories: categories.join('\n'),
-		channel: channelIdentifier(
-			additionalFields.mediaChannelID,
-			additionalFields.mediaChannelPath,
-			additionalFields.mediaChannelRef,
-			this.getNodeParameter('additionalFieldsMediaAdd.mediaChannelSpeaker', false) as boolean,
-		),
+		channel,
 		creation: toNudgisDate(additionalFields.mediaCreationDate),
 		end_publication_date: toNudgisDate(additionalFields.mediaEndPublicationDate),
 		external_ref: additionalFields.mediaExternalReference,

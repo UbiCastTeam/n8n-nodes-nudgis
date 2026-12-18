@@ -6,8 +6,8 @@
   reference, or to the personal channel of its speaker.
 - Edit Media no longer moves a media: its fields Channel Parent ID, Channel Parent Path and
   Channel Parent Reference are replaced by the Move Media operation.
-- Add "Channel Parent Speaker" to Upload Media, to put the media in the personal channel of
-  its speaker.
+- Upload Media has a single Destination Channel field (default channel, channel ID, path or
+  reference, or the personal channel of the speaker), replacing the three Channel Parent fields.
 - Fix: Edit Media no longer sends the speaker name as channel, which moved the media into a
   channel named after the speaker.
 

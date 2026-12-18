@@ -18,12 +18,12 @@ export const mediaMove: INodeProperties[] = [
 		description: "The media's ID to move",
 	},
 	{
-		displayName: 'Destination',
+		displayName: 'Destination Channel',
 		name: 'mediaMoveDestination',
 		type: 'options',
 		displayOptions: { show: showOnlyForMediaMove },
 		default: 'channelid',
-		description: 'How the destination channel is given',
+		description: 'The channel to which the media is moved',
 		options: [
 			{
 				name: 'Channel ID',
