@@ -4,11 +4,13 @@ import type {
 	IHttpRequestOptions,
 	INodeProperties,
 } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import { mediaAdd } from './add';
 import { mediaDelete } from './delete';
 import { mediaDownload } from './download';
 import { mediaEdit } from './edit';
 import { mediaGet } from './get';
+import { mediaMove } from './move';
 import { mediaSearch } from './search';
 import {
 	appendFilledFields,
@@ -117,7 +119,6 @@ export const mediaInformation: INodeProperties[] = [
 							description: '={{$parameter.mediaEditDescription  || undefined }}',
 							oid: '={{$parameter.mediaEditId}}',
 							categories: '={{ $parameter.mediaCategories.length > 0 ? $parameter.mediaCategories.join("\\n") : undefined }}',
-							channel_create: 'yes',
 							external_ref:
 								'={{ $parameter.additionalFieldsMediaEdit.mediaEditExternalReference || undefined }}',
 							language: '={{ $parameter.additionalFieldsMediaEdit.mediaEditLanguage || undefined}}',
@@ -129,6 +130,28 @@ export const mediaInformation: INodeProperties[] = [
 					},
 					send: {
 						preSend: [preSendMediaEdit],
+					},
+				},
+			},
+			{
+				name: 'Move Media',
+				value: 'movemedia',
+				action: 'Move media',
+				description: 'Move a media to another channel',
+				routing: {
+					request: {
+						method: 'POST',
+						url: '/api/v2/medias/edit/',
+						headers: {
+							'Content-Type': 'multipart/form-data',
+						},
+						body: {
+							oid: '={{$parameter.mediaMoveId}}',
+							channel_create: 'yes',
+						},
+					},
+					send: {
+						preSend: [preSendMediaMove],
 					},
 				},
 			},
@@ -159,6 +182,7 @@ export const mediaInformation: INodeProperties[] = [
 	...mediaDownload,
 	...mediaEdit,
 	...mediaGet,
+	...mediaMove,
 	...mediaSearch,
 ];
 
@@ -175,15 +199,22 @@ async function preSendMediaAdd(this: IExecuteSingleFunctions, requestOptions: IH
 		string
 	>;
 
+	const destination = this.getNodeParameter('mediaDestination', 'defaultchannel') as string;
+	const channel = channelIdentifier(
+		this.getNodeParameter('mediaChannelID', '') as string,
+		this.getNodeParameter('mediaChannelPath', '') as string,
+		this.getNodeParameter('mediaChannelRef', '') as string,
+		destination === 'speakerchannel',
+	);
+	if (!channel && destination !== 'defaultchannel') {
+		throw new NodeOperationError(this.getNode(), 'No destination channel given');
+	}
+
 	appendFilledFields(formData, {
 		title: this.getNodeParameter('mediaTitle', '') as string,
 		description: this.getNodeParameter('mediaDescription', '') as string,
 		categories: categories.join('\n'),
-		channel: channelIdentifier(
-			additionalFields.mediaChannelID,
-			additionalFields.mediaChannelPath,
-			additionalFields.mediaChannelRef,
-		),
+		channel,
 		creation: toNudgisDate(additionalFields.mediaCreationDate),
 		end_publication_date: toNudgisDate(additionalFields.mediaEndPublicationDate),
 		external_ref: additionalFields.mediaExternalReference,
@@ -207,14 +238,6 @@ async function preSendMediaEdit(this: IExecuteSingleFunctions, requestOptions: I
 	>;
 
 	const computedFields = {
-		channel:
-			channelIdentifier(
-				additionalFields.mediaEditChannelID,
-				additionalFields.mediaEditChannelPath,
-				additionalFields.mediaEditChannelRef,
-			) ||
-			additionalFields.mediaEditSpeakerName ||
-			undefined,
 		creation: toNudgisDate(additionalFields.mediaEditCreationDate),
 		end_publication_date: toNudgisDate(additionalFields.mediaEditEndPublicationDate),
 		unlisted: toYesNo(additionalFields.mediaEditUnlisted),
@@ -225,6 +248,23 @@ async function preSendMediaEdit(this: IExecuteSingleFunctions, requestOptions: I
 			body[fieldName] = value;
 		}
 	}
+
+	return requestOptions;
+}
+
+async function preSendMediaMove(this: IExecuteSingleFunctions, requestOptions: IHttpRequestOptions) {
+	const body = requestOptions.body as IDataObject;
+
+	const channel = channelIdentifier(
+		this.getNodeParameter('mediaMoveChannelID', '') as string,
+		this.getNodeParameter('mediaMoveChannelPath', '') as string,
+		this.getNodeParameter('mediaMoveChannelRef', '') as string,
+		this.getNodeParameter('mediaMoveDestination') === 'speakerchannel',
+	);
+	if (!channel) {
+		throw new NodeOperationError(this.getNode(), 'No destination channel given');
+	}
+	body.channel = channel;
 
 	return requestOptions;
 }

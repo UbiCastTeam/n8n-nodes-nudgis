@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.4
+
+- Add the Move Media operation, to move a media to a channel given by its ID, path or
+  reference, or to the personal channel of its speaker.
+- Edit Media no longer moves a media: its fields Channel Parent ID, Channel Parent Path and
+  Channel Parent Reference are replaced by the Move Media operation.
+- Upload Media has a single Destination Channel field (default channel, channel ID, path or
+  reference, or the personal channel of the speaker), replacing the three Channel Parent fields.
+- Fix: Edit Media no longer sends the speaker name as channel, which moved the media into a
+  channel named after the speaker.
+
 ## 1.0.3
 
 - Changes for n8n linting submission process

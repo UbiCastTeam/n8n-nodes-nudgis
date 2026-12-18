@@ -33,6 +33,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 - **Get Media URL**: retrieve the download link of the audio or video resource of a media item.
 - **Search Media**: search media items.
 - **Edit Media**: update the metadata of a media item.
+- **Move Media**: move a media item to another channel, or to the personal channel of its speaker.
 - **Delete Media**: delete a media item.
 
 ### Annotation

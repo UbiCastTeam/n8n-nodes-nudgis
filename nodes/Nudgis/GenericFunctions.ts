@@ -93,11 +93,17 @@ function withChannelPrefix(prefix: string, channel: string | undefined) {
 	return channel.startsWith(prefix) ? channel : prefix + channel;
 }
 
-export function channelIdentifier(id?: string, path?: string, reference?: string) {
+export function channelIdentifier(
+	id?: string,
+	path?: string,
+	reference?: string,
+	speakerChannel?: boolean,
+) {
 	return (
 		withChannelPrefix('mscid-', id) ||
 		withChannelPrefix('mscpath-', path) ||
-		withChannelPrefix('mscref-', reference)
+		withChannelPrefix('mscref-', reference) ||
+		(speakerChannel ? 'mscspeaker' : undefined)
 	);
 }
 
