@@ -47,6 +47,87 @@ export const mediaAdd: INodeProperties[] = [
 		description: 'Categories from Nudgis. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 	},
 	{
+		displayName: 'Destination Channel',
+		name: 'mediaDestination',
+		type: 'options',
+		displayOptions: { show: showOnlyForMediaAdd },
+		default: 'defaultchannel',
+		description: 'The channel in which the media is added',
+		options: [
+			{
+				name: 'Channel ID',
+				value: 'channelid',
+			},
+			{
+				name: 'Channel Path',
+				value: 'channelpath',
+			},
+			{
+				name: 'Channel Reference',
+				value: 'channelreference',
+			},
+			{
+				name: 'Default Channel',
+				value: 'defaultchannel',
+				description: 'The default channel of the platform',
+			},
+			{
+				name: "Speaker's Personal Channel",
+				value: 'speakerchannel',
+				description:
+					'The personal channel of the speaker given in Speaker Email or Speaker ID, in Additional Fields',
+			},
+		],
+	},
+	{
+		displayName: 'Channel ID',
+		name: 'mediaChannelID',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'c1251427e17b7o2plfg',
+		description:
+			'Unique identifier of the destination channel (20 characters beginning with c and containing only letters and digits). The mscid- prefix is added automatically.',
+		displayOptions: {
+			show: {
+				...showOnlyForMediaAdd,
+				mediaDestination: ['channelid'],
+			},
+		},
+	},
+	{
+		displayName: 'Channel Path',
+		name: 'mediaChannelPath',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'Main channel title/Sub channel title',
+		description:
+			'Path of the destination channel, with the channel titles separated by a slash. The mscpath- prefix is added automatically.',
+		displayOptions: {
+			show: {
+				...showOnlyForMediaAdd,
+				mediaDestination: ['channelpath'],
+			},
+		},
+	},
+	{
+		displayName: 'Channel Reference',
+		name: 'mediaChannelRef',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: '12345',
+		description:
+			'External reference of the destination channel. The mscref- prefix is added automatically.',
+		displayOptions: {
+			show: {
+				...showOnlyForMediaAdd,
+				mediaDestination: ['channelreference'],
+			},
+		},
+	},
+	{
 		displayName: 'Additional Fields',
 		name: 'additionalFieldsMediaAdd',
 		type: 'collection',
@@ -54,33 +135,6 @@ export const mediaAdd: INodeProperties[] = [
 		default: {},
 		displayOptions: { show: showOnlyForMediaAdd },
 		options: [
-			{
-				displayName: 'Channel Parent ID',
-				name: 'mediaChannelID',
-				type: 'string',
-				default: '',
-				placeholder: 'c1251427e17b7o2plfg',
-				description:
-					'Unique identifier of the parent channel (20 characters beginning with c and containing only letters and digits). The mscid- prefix is added automatically.',
-			},
-			{
-				displayName: 'Channel Parent Path',
-				name: 'mediaChannelPath',
-				type: 'string',
-				default: '',
-				placeholder: 'Main channel title/Sub channel title',
-				description:
-					'Path of the parent channel, with the channel titles separated by a slash. The mscpath- prefix is added automatically.',
-			},
-			{
-				displayName: 'Channel Parent Reference',
-				name: 'mediaChannelRef',
-				type: 'string',
-				default: '',
-				placeholder: '12345',
-				description:
-					'External reference of the parent channel. The mscref- prefix is added automatically.',
-			},
 			{
 				displayName: 'Creation Date',
 				name: 'mediaCreationDate',

@@ -56,33 +56,6 @@ export const mediaEdit: INodeProperties[] = [
 		displayOptions: { show: showOnlyForMediaEdit },
 		options: [
 			{
-				displayName: 'Channel Parent ID',
-				name: 'mediaEditChannelID',
-				type: 'string',
-				default: '',
-				placeholder: 'c1251427e17b7o2plfg',
-				description:
-					'Unique identifier of the parent channel (20 characters beginning with c and containing only letters and digits). The mscid- prefix is added automatically.',
-			},
-			{
-				displayName: 'Channel Parent Path',
-				name: 'mediaEditChannelPath',
-				type: 'string',
-				default: '',
-				placeholder: 'Main channel title/Sub channel title',
-				description:
-					'Path of the parent channel, with the channel titles separated by a slash. The mscpath- prefix is added automatically.',
-			},
-			{
-				displayName: 'Channel Parent Reference',
-				name: 'mediaEditChannelRef',
-				type: 'string',
-				default: '',
-				placeholder: '12345',
-				description:
-					'External reference of the parent channel. The mscref- prefix is added automatically.',
-			},
-			{
 				displayName: 'Creation Date',
 				name: 'mediaEditCreationDate',
 				type: 'dateTime',
