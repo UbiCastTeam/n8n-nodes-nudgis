@@ -2,7 +2,7 @@
 	"node": "n8n-nodes-nudgis.nudgis",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
-	"categories": ["Miscellaneous"],
+	"categories": ["Data & Storage", "Miscellaneous", "Productivity"],
 	"resources": {
 		"credentialDocumentation": [
 			{
